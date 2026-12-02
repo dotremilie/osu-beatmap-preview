@@ -1,42 +1,52 @@
-import {readFileSync} from "node:fs";
-import {afterEach, describe, expect, it, vi} from "vitest";
-import {ModBitwise} from "osu-classes";
-import {Slider, StandardHitObject} from "osu-standard-stable";
-import {BeatmapLoader, StandardBeatmapPreviewer, StandardBeatmapRenderer} from "../src";
-import {createFollowPointConnections, evaluateFollowPoint, FollowPoint, FollowPointState} from "../src/internal/followpoints/FollowPoint";
+import { readFileSync } from "node:fs";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ModBitwise } from "osu-classes";
+import { Slider, StandardHitObject } from "osu-standard-stable";
+import { BeatmapLoader, StandardBeatmapPreviewer, StandardBeatmapRenderer } from "../src";
+import { createFollowPointConnections, evaluateFollowPoint, FollowPoint, FollowPointState } from "../src/internal/followpoints/FollowPoint";
 import FollowPointRenderer from "../src/internal/followpoints/FollowPointRenderer";
 import DrawableFollowPoint from "../src/drawables/standard/DrawableFollowPoint";
-import {DrawableCircle} from "../src/drawables/standard/DrawableCircle";
-import {DrawableApproachCircle} from "../src/drawables/standard/DrawableApproachCircle";
+import { DrawableCircle } from "../src/drawables/standard/DrawableCircle";
+import { DrawableApproachCircle } from "../src/drawables/standard/DrawableApproachCircle";
 import StandardCursor from "../src/internal/autoplay/StandardCursor";
 
 const fixture = readFileSync(new URL("./fixtures/timeline.osu", import.meta.url), "utf8");
 const header = fixture.slice(0, fixture.indexOf("[HitObjects]"));
 const circles = ["100,100,1000,1,0,0:0:0:0:", "400,100,2000,1,0,0:0:0:0:"];
+
 function prepare(objects = circles, mods = 0) {
-    return new BeatmapLoader().loadBeatmapText(`${header}[HitObjects]\n${objects.join("\n")}\n`, {mods});
+    return new BeatmapLoader().loadBeatmapText(`${header}[HitObjects]\n${objects.join("\n")}\n`, { mods });
 }
+
 function evaluate(point: FollowPoint, timeMs: number) {
-    const state: FollowPointState = {x: 0, y: 0, scale: 1, opacity: 0, rotationRadians: 0};
+    const state: FollowPointState = { x: 0, y: 0, scale: 1, opacity: 0, rotationRadians: 0 };
+
     return evaluateFollowPoint(point, timeMs, state) ? state : undefined;
 }
+
 function canvas() {
     let alpha = 1;
     let blending = "source-over";
-    const stack: {alpha: number; blending: string}[] = [];
+    const stack: { alpha: number; blending: string }[] = [];
     const ctx = {
-        get globalAlpha() { return alpha; }, set globalAlpha(value: number) { alpha = value; },
-        get globalCompositeOperation() { return blending; }, set globalCompositeOperation(value: string) { blending = value; },
-        save: vi.fn(() => stack.push({alpha, blending})),
+        get globalAlpha() { return alpha; }, 
+set globalAlpha(value: number) { alpha = value; },
+        get globalCompositeOperation() { return blending; }, 
+set globalCompositeOperation(value: string) { blending = value; },
+        save: vi.fn(() => stack.push({ alpha, blending })),
         restore: vi.fn(() => { const state = stack.pop()!; alpha = state.alpha; blending = state.blending; }),
-        translate: vi.fn(), rotate: vi.fn(), scale: vi.fn(), fill: vi.fn(),
-        clearRect: vi.fn(), setTransform: vi.fn(),
-        createLinearGradient: vi.fn(() => ({addColorStop: vi.fn()})),
+        translate: vi.fn(), 
+rotate: vi.fn(), 
+scale: vi.fn(), 
+fill: vi.fn(),
+        clearRect: vi.fn(), 
+setTransform: vi.fn(),
+        createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
     };
-    return {ctx: ctx as unknown as CanvasRenderingContext2D,
-        canvas: {width: 640, height: 480, style: {}, getContext: () => ctx} as unknown as HTMLCanvasElement,
-        depth: () => stack.length};
+
+    return { ctx: ctx as unknown as CanvasRenderingContext2D,canvas: { width: 640, height: 480, style: {}, getContext: () => ctx } as unknown as HTMLCanvasElement,depth: () => stack.length };
 }
+
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("follow-point geometry", () => {
@@ -56,8 +66,8 @@ describe("follow-point geometry", () => {
     });
 
     it.each([[], [circles[0]], [circles[0], "100,100,2000,1,0,0:0:0:0:"],
-        [circles[0], "180,100,2000,1,0,0:0:0:0:"], [circles[0], "400,100,2000,5,0,0:0:0:0:"]].map(objects => ({objects})))(
-        "omits absent, short, coincident, or new-combo connections: $objects", ({objects}) => {
+        [circles[0], "180,100,2000,1,0,0:0:0:0:"], [circles[0], "400,100,2000,5,0,0:0:0:0:"]].map(objects => ({ objects })))(
+        "omits absent, short, coincident, or new-combo connections: $objects", ({ objects }) => {
             expect(createFollowPointConnections(prepare(objects))).toEqual([]);
         },
     );
@@ -106,7 +116,7 @@ describe("follow-point animation and lifecycle", () => {
         expect(middle.opacity).toBe(0.5);
         expect(middle.x).toBeCloseTo(point.startX + 0.75 * (point.endX - point.startX));
         expect(middle.scale).toBeCloseTo(point.scale * 1.125);
-        expect(evaluate(point, point.fadeInTimeMs + 400)).toMatchObject({x: point.endX, scale: point.scale, opacity: 1});
+        expect(evaluate(point, point.fadeInTimeMs + 400)).toMatchObject({ x: point.endX, scale: point.scale, opacity: 1 });
         expect(evaluate(point, point.fadeOutTimeMs + 200)?.opacity).toBe(0.5);
         expect(evaluate(point, point.fadeOutTimeMs + 400)).toBeUndefined();
         expect(evaluate(point, NaN)).toBeUndefined();
@@ -114,9 +124,15 @@ describe("follow-point animation and lifecycle", () => {
     });
 
     it("fades from partial opacity when a high-AR entrance is interrupted", () => {
-        const point = {...createFollowPointConnections(prepare())[0].points[0], fadeInTimeMs: 1000, fadeOutTimeMs: 1200};
+        const point = { ...createFollowPointConnections(prepare())[0].points[0], fadeInTimeMs: 1000, fadeOutTimeMs: 1200 };
         expect(evaluate(point, 1200)?.opacity).toBe(0.5);
         expect(evaluate(point, 1400)?.opacity).toBe(0.25);
+        expect(evaluate(point, 1300)).toMatchObject({
+            x: point.startX + (point.endX - point.startX) * 0.9375,
+            scale: point.scale * 1.03125,
+            opacity: 0.375,
+        });
+        expect(evaluate(point, 1400)).toMatchObject({ x: point.endX, scale: point.scale });
     });
 
     it("uses the source preempt reduction and does not change fades under Hidden", () => {
@@ -137,10 +153,16 @@ describe("follow-point animation and lifecycle", () => {
         const ctx = canvas().ctx;
         first.draw(ctx, -10000);
         expect(painter).not.toHaveBeenCalled();
-        const capture = () => { const result: FollowPointState[] = []; painter.mockImplementation(function (this: DrawableFollowPoint, _ctx, time) {
+
+        const capture = () => {
+ const result: FollowPointState[] = []; painter.mockImplementation(function (this: DrawableFollowPoint, _ctx, time) {
             const state = evaluate(this.point, time);
             if (state) result.push(state);
-        }); first.draw(ctx, 1000); return result; };
+        }); first.draw(ctx, 1000);
+
+ return result; 
+};
+
         const expected = capture();
         expect(expected.length).toBeGreaterThan(0);
         first.draw(ctx, 10000);
@@ -165,21 +187,21 @@ describe("follow-point animation and lifecycle", () => {
         vi.spyOn(DrawableApproachCircle.prototype, "draw").mockImplementation(() => { events.push("approach"); });
         vi.spyOn(StandardCursor.prototype, "draw").mockImplementation(() => { events.push("cursor"); });
         const prepared = prepare(circles, mods);
-        const renderer = new StandardBeatmapRenderer(canvas().ctx, prepared, {autoplay: true});
+        const renderer = new StandardBeatmapRenderer(canvas().ctx, prepared, { autoplay: true });
         renderer.render(1000 / prepared.clockRate);
         expect(events.indexOf("follow")).toBe(0);
         expect(events.lastIndexOf("follow")).toBeLessThan(events.indexOf("object"));
         expect(events.lastIndexOf("approach")).toBeLessThan(events.indexOf("cursor"));
-        const expected = states.map(state => ({...state}));
+        const expected = states.map(state => ({ ...state }));
         states.length = 0;
-        const view = new StandardBeatmapPreviewer(canvas().canvas, {useBeatmapPreviewTime: true});
+        const view = new StandardBeatmapPreviewer(canvas().canvas, { useBeatmapPreviewTime: true });
         view.loadPreparedBeatmap(prepared);
         view.render(1000 / prepared.clockRate - 1000);
         expect(states).toEqual(expected);
         renderer.dispose(); view.dispose();
     });
 
-    it("paints the double-chevron with a translucent pink trailing arrow", () => {
+    it("fits the cropped chevrons and dims the trailing colour without changing its alpha", () => {
         const paths: string[] = [];
         vi.stubGlobal("Path2D", class { constructor(path: string) { paths.push(path); } });
         const surface = canvas();
@@ -189,19 +211,23 @@ describe("follow-point animation and lifecycle", () => {
             modes.push(surface.ctx.globalCompositeOperation);
             alphas.push(surface.ctx.globalAlpha);
         });
-        const point = {...createFollowPointConnections(prepare())[0].points[0], fadeInTimeMs: 0, fadeOutTimeMs: 800};
+        const point = { ...createFollowPointConnections(prepare())[0].points[0], fadeInTimeMs: 0, fadeOutTimeMs: 800 };
         const drawable = new DrawableFollowPoint(point);
         drawable.draw(surface.ctx, 200);
         expect(paths[0]).toContain("M285.476 272.971");
         expect(modes).toEqual(["lighter", "lighter"]);
-        expect(alphas[0]).toBeCloseTo(alphas[1] * 0.2);
-        for (const result of vi.mocked(surface.ctx.createLinearGradient).mock.results) {
-            expect(result.value.addColorStop.mock.calls).toEqual([[0, "#FC618F"], [1, "#BB1A41"]]);
-        }
+        expect(alphas).toEqual([0.5, 0.5]);
+        const gradients = vi.mocked(surface.ctx.createLinearGradient).mock.results;
+        expect(surface.ctx.createLinearGradient).toHaveBeenCalledWith(0, 37.657, 0, 37.657 + 436.687);
+        expect(gradients[0].value.addColorStop.mock.calls).toEqual([[0, "#320D18"], [1, "#230106"]]);
+        expect(gradients[1].value.addColorStop.mock.calls).toEqual([[0, "#FC618F"], [1, "#BB1A41"]]);
         expect(surface.ctx.translate).toHaveBeenCalledWith(-6, -4);
-        expect(surface.ctx.translate).toHaveBeenCalledWith(1.5, 0);
-        expect(surface.ctx.translate).toHaveBeenCalledWith(5.5, 0);
-        expect(surface.ctx.scale).toHaveBeenCalledWith(8 / 512, 8 / 512);
+        const glyphScale = 8 / 436.687;
+        const glyphInset = (8 - 265.016 * glyphScale) / 2;
+        expect(surface.ctx.translate).toHaveBeenCalledWith(glyphInset, 0);
+        expect(surface.ctx.translate).toHaveBeenCalledWith(4 + glyphInset, 0);
+        expect(surface.ctx.translate).toHaveBeenCalledWith(-27.49, -37.657);
+        expect(surface.ctx.scale).toHaveBeenCalledWith(glyphScale, glyphScale);
         expect(surface.ctx.globalCompositeOperation).toBe("source-over");
         expect(surface.ctx.globalAlpha).toBe(1);
         expect(surface.depth()).toBe(0);

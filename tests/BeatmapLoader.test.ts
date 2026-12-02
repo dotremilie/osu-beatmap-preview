@@ -1,8 +1,8 @@
-import {readFileSync} from "node:fs";
-import {IBeatmap, ModBitwise} from "osu-classes";
-import {BeatmapDecoder} from "osu-parsers";
-import {Slider, Spinner, StandardBeatmap, StandardHitObject, StandardRuleset} from "osu-standard-stable";
-import {afterEach, describe, expect, expectTypeOf, it, vi} from "vitest";
+import { readFileSync } from "node:fs";
+import { IBeatmap, ModBitwise } from "osu-classes";
+import { BeatmapDecoder } from "osu-parsers";
+import { Slider, Spinner, StandardBeatmap, StandardHitObject, StandardRuleset } from "osu-standard-stable";
+import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import {
     BeatmapLoader,
     StandardBeatmapPreviewer,
@@ -11,12 +11,12 @@ import {
     StandardTimelineRenderer,
 } from "../src";
 import BeatmapPreparation from "../src/internal/BeatmapPreparation";
-import {getStandardComboColors} from "../src/utils/StandardComboColors";
+import { getStandardComboColors } from "../src/utils/StandardComboColors";
 
 // Follow-point painting is exercised separately with a complete canvas mock.
-vi.mock("../src/drawables/standard/DrawableFollowPoint", () => ({default: class {
+vi.mock("../src/drawables/standard/DrawableFollowPoint", () => ({ default: class {
     draw(): void {}
-}}));
+} }));
 
 const BEATMAP_TEXT = readFileSync(new URL("./fixtures/timeline.osu", import.meta.url), "utf8");
 
@@ -24,7 +24,7 @@ function createContext() {
     return {
         globalAlpha: 1,
         setTransform: vi.fn(),
-        getTransform: vi.fn(() => ({a: 1, b: 0, c: 0, d: 1, e: 0, f: 0})),
+        getTransform: vi.fn(() => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 })),
         clearRect: vi.fn(),
         save: vi.fn(),
         restore: vi.fn(),
@@ -41,7 +41,7 @@ function createContext() {
         fill: vi.fn(),
         stroke: vi.fn(),
         drawImage: vi.fn(),
-        createLinearGradient: vi.fn(() => ({addColorStop: vi.fn()})),
+        createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
         measureText: vi.fn(() => ({
             actualBoundingBoxLeft: 3,
             actualBoundingBoxRight: 3,
@@ -57,14 +57,15 @@ function createCanvas() {
     const canvas = {
         width: 0,
         height: 0,
-        style: {width: "", height: ""},
+        style: { width: "", height: "" },
         getContext: () => context,
         ownerDocument: {
-            createElement: () => ({width: 0, height: 0, getContext: () => createContext()}),
+            createElement: () => ({ width: 0, height: 0, getContext: () => createContext() }),
         },
     } as unknown as HTMLCanvasElement;
-    Object.assign(context, {canvas});
-    return {canvas, context};
+    Object.assign(context, { canvas });
+
+    return { canvas, context };
 }
 
 function geometry(beatmap: Readonly<StandardBeatmap>) {
@@ -91,22 +92,24 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("BeatmapLoader", () => {
     it("uses the injected ruleset and preserves its concrete return type", () => {
-        const converted = Object.assign(new StandardBeatmap(), {customResult: true as const});
+        const converted = Object.assign(new StandardBeatmap(), { customResult: true as const });
+
         class CustomRuleset extends StandardRuleset {
             override applyToBeatmapWithMods(_beatmap: IBeatmap) {
                 return converted;
             }
         }
+
         const ruleset = new CustomRuleset();
         const createMods = vi.spyOn(ruleset, "createModCombination");
         const convert = vi.spyOn(ruleset, "applyToBeatmapWithMods");
         const source = new BeatmapDecoder().decodeFromString(BEATMAP_TEXT);
         const loader = new BeatmapPreparation(ruleset);
-        const result = loader.loadBeatmap(source, {mods: ModBitwise.Hidden});
+        const result = loader.loadBeatmap(source, { mods: ModBitwise.Hidden });
 
         expect(result).toBe(converted);
         expect(createMods).toHaveBeenCalledWith(ModBitwise.Hidden);
-        expect(convert).toHaveBeenCalledWith(expect.objectContaining({base: undefined}), createMods.mock.results[0].value);
+        expect(convert).toHaveBeenCalledWith(expect.objectContaining({ base: undefined }), createMods.mock.results[0].value);
         expect(convert.mock.calls[0][0].metadata.title).toBe(source.metadata.title);
         expectTypeOf(result.customResult).toEqualTypeOf<true>();
         expectTypeOf(result).toEqualTypeOf<typeof converted>();
@@ -118,7 +121,7 @@ describe("BeatmapLoader", () => {
     ])("prepares once and shares the exact modded map between views for mods %s", (mods, clockRate) => {
         const decode = vi.spyOn(BeatmapDecoder.prototype, "decodeFromString");
         const apply = vi.spyOn(StandardRuleset.prototype, "applyToBeatmapWithMods");
-        const prepared = new BeatmapLoader().loadBeatmapText(BEATMAP_TEXT, {mods});
+        const prepared = new BeatmapLoader().loadBeatmapText(BEATMAP_TEXT, { mods });
         const preview = new StandardBeatmapPreviewer(createCanvas().canvas);
         const timeline = new StandardTimelinePreviewer(createCanvas().canvas);
 
@@ -135,7 +138,7 @@ describe("BeatmapLoader", () => {
     it("can prepare a decoded map without a canvas and reset previously applied mods", () => {
         const loader = new BeatmapLoader();
         const text = BEATMAP_TEXT.replace("128,192,3000", "128,150,3000").replace("L|328:192", "L|328:250");
-        const modded = loader.loadBeatmapText(text, {mods: ModBitwise.DoubleTime | ModBitwise.HardRock});
+        const modded = loader.loadBeatmapText(text, { mods: ModBitwise.DoubleTime | ModBitwise.HardRock });
         const moddedGeometry = geometry(modded.beatmap);
         const unmodded = loader.loadBeatmap(modded);
         const expected = loader.loadBeatmapText(text);
@@ -158,8 +161,8 @@ describe("BeatmapLoader", () => {
         const timeline = new StandardTimelinePreviewer(createCanvas().canvas);
         timeline.loadPreparedBeatmap(prepared);
 
-        const hardRock = loader.loadBeatmap(prepared, {mods: ModBitwise.HardRock});
-        const repeatedHardRock = loader.loadBeatmap(hardRock, {mods: ModBitwise.HardRock});
+        const hardRock = loader.loadBeatmap(prepared, { mods: ModBitwise.HardRock });
+        const repeatedHardRock = loader.loadBeatmap(hardRock, { mods: ModBitwise.HardRock });
 
         expect(hardRock.beatmap.base).toBe(decoded);
         expect(repeatedHardRock.beatmap.base).toBe(decoded);
@@ -177,7 +180,7 @@ describe("BeatmapLoader", () => {
         ["timeline", StandardTimelinePreviewer],
     ] as const)("keeps %s standalone loading and explicit mod-reset behavior", (_name, Previewer) => {
         const preview = new Previewer(createCanvas().canvas);
-        const modded = preview.loadBeatmapText(BEATMAP_TEXT, {mods: ModBitwise.Hidden | ModBitwise.DoubleTime});
+        const modded = preview.loadBeatmapText(BEATMAP_TEXT, { mods: ModBitwise.Hidden | ModBitwise.DoubleTime });
         const unmodded = preview.loadBeatmap(modded);
 
         expect(preview.beatmap).toBe(unmodded.beatmap);
@@ -185,7 +188,7 @@ describe("BeatmapLoader", () => {
         expect(unmodded.beatmap.mods.bitwise).toBe(0);
         expect(unmodded.beatmap.difficulty.clockRate).toBe(1);
 
-        const slower = preview.loadBeatmap(modded, {mods: ModBitwise.HalfTime});
+        const slower = preview.loadBeatmap(modded, { mods: ModBitwise.HalfTime });
         expect(preview.beatmap).toBe(slower.beatmap);
         expect(slower.beatmap.mods.bitwise).toBe(ModBitwise.HalfTime);
         expect(slower.beatmap.difficulty.clockRate).toBe(0.75);
@@ -196,8 +199,8 @@ describe("BeatmapLoader", () => {
     it("keeps constructor preview-time defaults and attachment overrides independent for each view", () => {
         const playfieldRender = vi.spyOn(StandardBeatmapRenderer.prototype, "render").mockImplementation(() => {});
         const timelineRender = vi.spyOn(StandardTimelineRenderer.prototype, "render").mockImplementation(() => {});
-        const prepared = new BeatmapLoader().loadBeatmapText(BEATMAP_TEXT, {mods: ModBitwise.DoubleTime});
-        const preview = new StandardBeatmapPreviewer(createCanvas().canvas, {useBeatmapPreviewTime: true});
+        const prepared = new BeatmapLoader().loadBeatmapText(BEATMAP_TEXT, { mods: ModBitwise.DoubleTime });
+        const preview = new StandardBeatmapPreviewer(createCanvas().canvas, { useBeatmapPreviewTime: true });
         const timeline = new StandardTimelinePreviewer(createCanvas().canvas);
 
         preview.loadPreparedBeatmap(prepared);
@@ -207,8 +210,8 @@ describe("BeatmapLoader", () => {
         expect(playfieldRender).toHaveBeenLastCalledWith(1100);
         expect(timelineRender).toHaveBeenLastCalledWith(100);
 
-        preview.loadPreparedBeatmap(prepared, {useBeatmapPreviewTime: false});
-        timeline.loadPreparedBeatmap(prepared, {useBeatmapPreviewTime: true});
+        preview.loadPreparedBeatmap(prepared, { useBeatmapPreviewTime: false });
+        timeline.loadPreparedBeatmap(prepared, { useBeatmapPreviewTime: true });
         preview.render(200);
         timeline.render(200);
         expect(playfieldRender).toHaveBeenLastCalledWith(200);
@@ -225,11 +228,11 @@ describe("BeatmapLoader", () => {
     it("forwards preview-time options through standalone loading", () => {
         const render = vi.spyOn(StandardBeatmapRenderer.prototype, "render").mockImplementation(() => {});
         const preview = new StandardBeatmapPreviewer(createCanvas().canvas);
-        const prepared = preview.loadBeatmapText(BEATMAP_TEXT, {useBeatmapPreviewTime: true});
+        const prepared = preview.loadBeatmapText(BEATMAP_TEXT, { useBeatmapPreviewTime: true });
         preview.render(100);
         expect(render).toHaveBeenLastCalledWith(1100);
 
-        preview.loadBeatmap(prepared, {useBeatmapPreviewTime: false});
+        preview.loadBeatmap(prepared, { useBeatmapPreviewTime: false });
         preview.render(100);
         expect(render).toHaveBeenLastCalledWith(100);
     });
@@ -245,7 +248,7 @@ describe("BeatmapLoader", () => {
         const firstDrawCount = timelineCanvas.context.drawImage.mock.calls.length;
         expect(firstDrawCount).toBeGreaterThan(0);
 
-        preview.loadBeatmapText(BEATMAP_TEXT, {mods: ModBitwise.DoubleTime});
+        preview.loadBeatmapText(BEATMAP_TEXT, { mods: ModBitwise.DoubleTime });
         expect(preview.beatmap).not.toBe(prepared.beatmap);
         expect(timeline.beatmap).toBe(prepared.beatmap);
         preview.dispose();
@@ -258,7 +261,7 @@ describe("BeatmapLoader", () => {
     });
 
     it("preserves shared geometry when the views render, resize, seek and change timeline settings", () => {
-        const prepared = new BeatmapLoader().loadBeatmapText(BEATMAP_TEXT, {mods: ModBitwise.DoubleTime});
+        const prepared = new BeatmapLoader().loadBeatmapText(BEATMAP_TEXT, { mods: ModBitwise.DoubleTime });
         const before = geometry(prepared.beatmap);
         const preview = new StandardBeatmapPreviewer(createCanvas().canvas);
         const timeline = new StandardTimelinePreviewer(createCanvas().canvas);

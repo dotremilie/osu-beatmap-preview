@@ -1,44 +1,43 @@
-import DefaultAppearance, {StandardAppearance} from "../../internal/appearance/DefaultAppearance";
-import {Circle} from "osu-standard-stable";
-import {Color4, Vector2} from "osu-classes";
-import {DrawableStandardHitObject} from "./DrawableStandardHitObject";
-import {DrawableApproachCircle} from "./DrawableApproachCircle";
+import { Circle } from "osu-standard-stable";
+import { Color4, Vector2 } from "osu-classes";
+import { DrawableStandardHitObject } from "./DrawableStandardHitObject";
+import { DrawableApproachCircle } from "./DrawableApproachCircle";
+import ArgonHitCircle from "../../skinning/argon/ArgonHitCircle";
+import ArgonApproachCircle from "../../skinning/argon/ArgonApproachCircle";
+import type { CircleInput, SkinComponent } from "../../skinning/SkinComponent";
+import { hitObjectInput } from "../../internal/SkinInputs";
+import { drawSkinComponent } from "../../internal/DrawSkinComponent";
 
 export class DrawableCircle extends DrawableStandardHitObject<Circle> {
-    color: Color4;
-
-    approachCircle: DrawableApproachCircle;
-
-    constructor(hitObject: Circle, color: Color4, hidden = false, public readonly appearance: StandardAppearance = new DefaultAppearance()) {
+    public readonly approachCircle: DrawableApproachCircle;
+    constructor(
+        hitObject: Circle,
+        public color: Color4,
+        hidden = false,
+        public readonly component: SkinComponent<CircleInput> | null = new ArgonHitCircle(),
+        public readonly approachComponent: SkinComponent<CircleInput> | null = new ArgonApproachCircle()
+    ) {
         super(hitObject, hidden);
-        this.color = color;
         this.approachCircle = new DrawableApproachCircle(this);
     }
 
+    public get input(): CircleInput {
+        return { ...hitObjectInput(this.hitObject, this.color, this.hidden), comboNumber: String(this.hitObject.currentComboIndex + 1) };
+    }
+
     draw(ctx: CanvasRenderingContext2D, time: number): void {
-        const opacity = this.opacity(time);
-        if (opacity <= 0) return;
-        this.drawAt(ctx, this.hitObject.stackedStartPosition, this.hitObject.radius * this.scale(time), opacity);
+        if (!this.component) return;
+        drawSkinComponent(ctx, this.component, this.input, time);
     }
 
-    /** Draws the circle at an explicit position and size, independent of playback animation. */
-    drawAt(ctx: CanvasRenderingContext2D, position: Vector2, circleSize: number, opacity = 1, showCombo = true): void {
-        this.appearance.circle(ctx, position, circleSize, this.color, opacity,
-            showCombo ? String(this.hitObject.currentComboIndex + 1) : undefined);
-    }
-
-    opacity(time: number): number {
-        if (this.hidden) {
-            return this.hiddenOpacity(time);
-        }
-
-        let opacity = super.opacity(time);
-
-        if (time > this.hitObject.startTime) {
-            opacity = this.fadeOutOpacity(time, this.hitObject.startTime);
-        }
-
-        return opacity;
+    drawAt(ctx: CanvasRenderingContext2D, position: Vector2, radius: number, opacity = 1, showCombo = true): void {
+        if (!this.component) return;
+        const input = this.input;
+        drawSkinComponent(
+            ctx,
+            this.component,
+            { ...input, position, radius, static: true, opacity, comboNumber: showCombo ? input.comboNumber : undefined },
+            0
+        );
     }
 }
-

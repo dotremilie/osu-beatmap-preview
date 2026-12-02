@@ -1,16 +1,17 @@
-import {validateCanvasSize} from "../internal/CanvasSurface";
-import type {TimingPoint} from "osu-classes";
+import { validateCanvasSize } from "../internal/CanvasSurface";
+import type { TimingPoint } from "osu-classes";
 import TimelineViewport from "../utils/TimelineViewport";
-import {getTimelineTicks} from "../utils/TimelineBeatGrid";
+import { getTimelineTicks } from "../utils/TimelineBeatGrid";
 import Renderer from "./Renderer";
 import PlaybackTiming from "../internal/PlaybackTiming";
-import {getTimelineTickStyle} from "./TimelineTickStyle";
+import { getTimelineTickStyle } from "./TimelineTickStyle";
 import TimeIntervalIndex from "../utils/TimeIntervalIndex";
 import SliderPathBuffer from "../drawables/standard/SliderPathBuffer";
 
 export interface TimelineEntry {
     readonly startTime: number;
     readonly endTime: number;
+    readonly usesPathBuffer?: boolean;
     draw(ctx: CanvasRenderingContext2D, playbackTimeMs: number, viewport: TimelineViewport, width: number, y: number): void;
 }
 
@@ -27,14 +28,16 @@ export default class TimelineRenderer extends Renderer {
         private readonly timingPoints: readonly TimingPoint[],
         private readonly timing: PlaybackTiming,
         private readonly pathBuffer: SliderPathBuffer,
-        private readonly viewport = new TimelineViewport(),
+        private readonly viewport = new TimelineViewport()
     ) {
         super(ctx);
 
-        this.intervalIndex = new TimeIntervalIndex(this.entries.map(object => ({
-            startTime: object.startTime,
-            endTime: Math.max(object.startTime, object.endTime),
-        })));
+        this.intervalIndex = new TimeIntervalIndex(
+            this.entries.map((object) => ({
+                startTime: object.startTime,
+                endTime: Math.max(object.startTime, object.endTime),
+            }))
+        );
     }
 
     public resize(width: number, height: number): void {
@@ -58,20 +61,24 @@ export default class TimelineRenderer extends Renderer {
     }
 
     public render(time: number): void {
-        const {ctx, width, height} = this;
+        const { ctx, width, height } = this;
         if (this.disposed || !Number.isFinite(time) || width <= 0 || height <= 0) return;
 
         ctx.save();
+
         try {
             ctx.beginPath();
             ctx.rect(0, 0, width, height);
             ctx.clip();
 
             this.drawRuler(time);
-            const objectY = this.objectRadius + Math.max(1, this.objectRadius * 2 / 58);
+            const objectY = this.objectRadius + Math.max(1, (this.objectRadius * 2) / 58);
             const halfRange = this.viewport.timeRange / 2;
-            const radiusPadding = this.objectRadius / width * this.viewport.timeRange;
+            const radiusPadding = (this.objectRadius / width) * this.viewport.timeRange;
             this.intervalIndex.query(time - halfRange - radiusPadding, time + halfRange + radiusPadding, this.visibleIndices);
+            this.pathBuffer.beginFrame(
+                this.visibleIndices.reduce((count, index) => count + (this.entries[index].usesPathBuffer ? 1 : 0), 0)
+            );
 
             // Draw complete objects in reverse order, matching the playfield renderer.
             for (const index of this.visibleIndices) {
@@ -97,14 +104,14 @@ export default class TimelineRenderer extends Renderer {
     }
 
     private drawRuler(time: number): void {
-        const {ctx, width, height, viewport} = this;
+        const { ctx, width, height, viewport } = this;
         const clockRate = this.timing.clockRate;
         const ticks = getTimelineTicks(
             this.timingPoints,
             this.timing.playbackToBeatmap(time - viewport.timeRange / 2),
             this.timing.playbackToBeatmap(time + viewport.timeRange / 2),
             viewport.beatSnapDivisor,
-            viewport.timeRange * clockRate / width * 3,
+            ((viewport.timeRange * clockRate) / width) * 3
         );
 
         ctx.globalAlpha = 1;

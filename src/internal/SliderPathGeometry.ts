@@ -1,18 +1,34 @@
-import type {Vector2} from "osu-classes";
-interface PathRectangle { x: number; y: number; width: number; height: number; }
-interface PathStrokeGeometry { pathRadius: number; innerPathRadius: number; padding: number; }
-interface PathDrawRegion extends PathRectangle { pixelWidth: number; pixelHeight: number; offsetX: number; offsetY: number; }
-export interface VertexBounds { minX: number; minY: number; maxX: number; maxY: number; }
+import type { SkinContext, SkinPoint } from "../skinning/SkinComponent";
 
-export function sliderGeometry(radius: number): PathStrokeGeometry {
-    const diameter = radius * 2;
-    const borderThickness = (diameter * 2) * (2 / 58);
-    const pathRadius = ((diameter * 2) - borderThickness * 4) / 2;
-    return {pathRadius, innerPathRadius: pathRadius - borderThickness * 2, padding: pathRadius / 2 + 2};
+interface PathRectangle {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
 }
 
-export function getPathDrawRegion(ctx: CanvasRenderingContext2D, position: Vector2, points: readonly Vector2[], padding: number,
-                                        localBounds = getVertexBounds(points)): PathDrawRegion | undefined {
+interface PathDrawRegion extends PathRectangle {
+    pixelWidth: number;
+    pixelHeight: number;
+    offsetX: number;
+    offsetY: number;
+}
+
+export interface VertexBounds {
+    minX: number;
+    minY: number;
+    maxX: number;
+    maxY: number;
+}
+
+export function getPathDrawRegion(
+    ctx: SkinContext,
+    position: SkinPoint,
+    points: readonly SkinPoint[],
+    padding: number,
+    localBounds = getVertexBounds(points)
+): PathDrawRegion | undefined {
+    if (!(ctx.canvas.width > 0) || !(ctx.canvas.height > 0)) return;
     const bounds = pathBounds(position, localBounds, padding);
     const transform = ctx.getTransform();
     const determinant = transform.a * transform.d - transform.b * transform.c;
@@ -21,27 +37,30 @@ export function getPathDrawRegion(ctx: CanvasRenderingContext2D, position: Vecto
     // Intersect the path with the canvas in local coordinates before allocating.
     // Aspire sliders may extend tens of thousands of pixels off the playfield.
     const visiblePoints = [
-        [0, 0], [ctx.canvas.width, 0],
-        [0, ctx.canvas.height], [ctx.canvas.width, ctx.canvas.height],
+        [0, 0],
+        [ctx.canvas.width, 0],
+        [0, ctx.canvas.height],
+        [ctx.canvas.width, ctx.canvas.height],
     ].map(([x, y]) => ({
         x: (transform.d * (x - transform.e) - transform.c * (y - transform.f)) / determinant,
         y: (transform.a * (y - transform.f) - transform.b * (x - transform.e)) / determinant,
     }));
-    const right = Math.min(bounds.x + bounds.width, Math.ceil(Math.max(...visiblePoints.map(point => point.x))));
-    const bottom = Math.min(bounds.y + bounds.height, Math.ceil(Math.max(...visiblePoints.map(point => point.y))));
-    bounds.x = Math.max(bounds.x, Math.floor(Math.min(...visiblePoints.map(point => point.x))));
-    bounds.y = Math.max(bounds.y, Math.floor(Math.min(...visiblePoints.map(point => point.y))));
+    const right = Math.min(bounds.x + bounds.width, Math.ceil(Math.max(...visiblePoints.map((point) => point.x))));
+    const bottom = Math.min(bounds.y + bounds.height, Math.ceil(Math.max(...visiblePoints.map((point) => point.y))));
+    bounds.x = Math.max(bounds.x, Math.floor(Math.min(...visiblePoints.map((point) => point.x))));
+    bounds.y = Math.max(bounds.y, Math.floor(Math.min(...visiblePoints.map((point) => point.y))));
     bounds.width = right - bounds.x;
     bounds.height = bottom - bounds.y;
-    if (bounds.width <= 0 || bounds.height <= 0) return;
+    if (!Number.isFinite(bounds.width) || !Number.isFinite(bounds.height) || bounds.width <= 0 || bounds.height <= 0) return;
 
     // The transform includes both playfield scale and device pixel ratio.
     const pixelWidth = Math.ceil(bounds.width * Math.max(1, Math.hypot(transform.a, transform.b)));
     const pixelHeight = Math.ceil(bounds.height * Math.max(1, Math.hypot(transform.c, transform.d)));
-    return {...bounds, pixelWidth, pixelHeight, offsetX: position.x - bounds.x, offsetY: position.y - bounds.y};
+
+    return { ...bounds, pixelWidth, pixelHeight, offsetX: position.x - bounds.x, offsetY: position.y - bounds.y };
 }
 
-export function getVertexBounds(points: readonly Vector2[]): VertexBounds {
+export function getVertexBounds(points: readonly SkinPoint[]): VertexBounds {
     let minX = 0;
     let minY = 0;
     let maxX = 0;
@@ -54,10 +73,10 @@ export function getVertexBounds(points: readonly Vector2[]): VertexBounds {
         maxY = Math.max(maxY, point.y);
     }
 
-    return {minX, minY, maxX, maxY};
+    return { minX, minY, maxX, maxY };
 }
 
-function pathBounds(position: Vector2, localBounds: VertexBounds, padding: number): PathRectangle {
+function pathBounds(position: SkinPoint, localBounds: VertexBounds, padding: number): PathRectangle {
     const x = Math.floor(position.x + localBounds.minX - padding);
     const y = Math.floor(position.y + localBounds.minY - padding);
     const right = Math.ceil(position.x + localBounds.maxX + padding);

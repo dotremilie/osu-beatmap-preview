@@ -1,4 +1,4 @@
-import {TimingPoint} from "osu-classes";
+import { TimingPoint } from "osu-classes";
 
 const DEFAULT_TIMING_POINT = new TimingPoint();
 const TICK_DIVISORS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 16];
@@ -22,11 +22,13 @@ export function getTimelineTicks(
 
     let low = 0;
     let high = points.length;
+
     while (low < high) {
         const middle = (low + high) >>> 1;
         if (points[middle].startTime <= startTime) low = middle + 1;
         else high = middle;
     }
+
     for (let index = Math.max(0, low - 1); index < points.length; index++) {
         const point = points[index];
         if (index > 0 && point.startTime > endTime) break;
@@ -60,15 +62,23 @@ export function getTimelineTicks(
             const time = point.startTime + tickIndex * interval;
             if (time > segmentEnd + 1e-7 || time >= nextTime - 1e-7) break;
 
+            let kind: TimelineTick["kind"] = "subdivision";
+
+            if (tickIndex % ticksPerBar === 0) {
+                kind = "bar";
+            } else if (tickIndex % beatSnapDivisor === 0) {
+                kind = "beat";
+            }
+
             const tick: TimelineTick = {
                 time,
-                kind: tickIndex % ticksPerBar === 0 ? "bar"
-                    : tickIndex % beatSnapDivisor === 0 ? "beat" : "subdivision",
+                kind,
                 divisor: TICK_DIVISORS.find(divisor => (tickIndex % beatSnapDivisor * divisor) % beatSnapDivisor === 0) ?? 0,
             };
             const previous = ticks[ticks.length - 1];
+
             if (previous && tick.time - previous.time < minimumInterval - 1e-7) {
-                const priority = {bar: 2, beat: 1, subdivision: 0};
+                const priority = { bar: 2, beat: 1, subdivision: 0 };
                 if (priority[tick.kind] > priority[previous.kind]) ticks[ticks.length - 1] = tick;
             } else {
                 ticks.push(tick);

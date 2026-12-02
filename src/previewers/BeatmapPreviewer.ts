@@ -1,9 +1,9 @@
-import type {IBeatmap} from "osu-classes";
-import type {StandardBeatmap} from "osu-standard-stable";
-import BeatmapLoader, {BeatmapLoaderOptions} from "../loaders/BeatmapLoader";
-import {assertPreparedBeatmap, PreparedBeatmap} from "../loaders/PreparedBeatmap";
+import type { IBeatmap } from "osu-classes";
+import type { StandardBeatmap } from "osu-standard-stable";
+import BeatmapLoader, { BeatmapLoaderOptions } from "../loaders/BeatmapLoader";
+import { assertPreparedBeatmap, PreparedBeatmap } from "../loaders/PreparedBeatmap";
 import BeatmapRenderer from "../renderers/BeatmapRenderer";
-import CanvasSurface, {CanvasProjection} from "../internal/CanvasSurface";
+import CanvasSurface, { CanvasProjection } from "../internal/CanvasSurface";
 import PlaybackTiming from "../internal/PlaybackTiming";
 
 export interface Offset { x: number; y: number; }
@@ -51,17 +51,21 @@ export default abstract class BeatmapPreviewer<TRenderer extends BeatmapRenderer
     public loadPreparedBeatmap(prepared: PreparedBeatmap, options: PreparedBeatmapOptions = {}): PreparedBeatmap {
         assertPreparedBeatmap(prepared);
         const renderer = this.createRenderer(this.surface.ctx, prepared);
+
         try {
             renderer.resize(this.surface.width, this.surface.height);
         } catch (error) {
             renderer.dispose();
+
             throw error;
         }
+
         this.renderer?.dispose();
         this.renderer = renderer;
         const previewOffsetMs = (options.useBeatmapPreviewTime ?? this.useBeatmapPreviewTime)
             ? prepared.beatmap.general.previewTime : 0;
         this.timing = new PlaybackTiming(prepared.clockRate, previewOffsetMs);
+
         return prepared;
     }
 

@@ -1,25 +1,32 @@
-import {DrawableStandardHitObject} from "./DrawableStandardHitObject";
-import {Slider, SliderTail} from "osu-standard-stable";
-import type {Color4} from "osu-classes";
-import {CIRCLE_BORDER_WIDTH} from "../../renderers/StandardBeatmapRenderer";
+import type { Slider, SliderTail } from "osu-standard-stable";
+import type { Color4 } from "osu-classes";
+import { DrawableStandardHitObject } from "./DrawableStandardHitObject";
+import type { CircleInput, SkinComponent } from "../../skinning/SkinComponent";
+import { hitObjectInput } from "../../internal/SkinInputs";
+import { drawSkinComponent } from "../../internal/DrawSkinComponent";
 
 export class DrawableSliderTail extends DrawableStandardHitObject<SliderTail> {
-    constructor(hitObject: SliderTail, private readonly slider: Slider, private readonly color: Color4) {
-        super(hitObject);
+    constructor(
+        hitObject: SliderTail,
+        private readonly slider: Slider,
+        private readonly color: Color4,
+        hidden = false,
+        private readonly component: SkinComponent<CircleInput> | null = null
+    ) {
+        super(hitObject, hidden);
     }
 
-    draw(ctx: CanvasRenderingContext2D, time: number) {
-        const {radius, stackedStartPosition} = this.hitObject;
-        const {x, y} = stackedStartPosition;
+    private get input(): CircleInput {
+        return {
+            ...hitObjectInput(this.slider, this.color, this.hidden),
+            position: this.hitObject.stackedStartPosition,
+            radius: this.hitObject.radius,
+            hitTime: this.slider.endTime,
+        };
+    }
 
-        const opacity = this.opacity(time);
-
-        ctx.lineWidth = radius * CIRCLE_BORDER_WIDTH;
-        ctx.strokeStyle = `rgba(255,255,255,${opacity})`;
-        ctx.fillStyle = `rgba(${this.color.red},${this.color.green},${this.color.blue},${opacity})`;
-        ctx.beginPath();
-        ctx.arc(x, y, radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+    draw(ctx: CanvasRenderingContext2D, time: number): void {
+        if (!this.component) return;
+        drawSkinComponent(ctx, this.component, this.input, time);
     }
 }

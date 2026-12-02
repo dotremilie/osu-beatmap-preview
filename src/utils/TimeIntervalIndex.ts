@@ -18,7 +18,7 @@ export default class TimeIntervalIndex {
     private readonly root?: IntervalNode;
 
     constructor(intervals: readonly TimeInterval[]) {
-        const sorted = intervals.map((interval, index) => ({...interval, index}))
+        const sorted = intervals.map((interval, index) => ({ ...interval, index }))
             .sort((a, b) => a.startTime - b.startTime);
         this.root = this.build(sorted, 0, sorted.length);
     }

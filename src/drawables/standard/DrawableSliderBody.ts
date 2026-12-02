@@ -1,19 +1,22 @@
-import DefaultAppearance, {StandardAppearance} from "../../internal/appearance/DefaultAppearance";
-import {Slider} from "osu-standard-stable";
-import {Color4, Vector2} from "osu-classes";
-import {DrawableStandardHitObject} from "./DrawableStandardHitObject";
+import ArgonSliderBody from "../../skinning/argon/ArgonSliderBody";
+import type { SliderBodyComponent } from "../../skinning/SkinComponent";
+import { hitObjectInput } from "../../internal/SkinInputs";
+import { sliderOpacity } from "../../skinning/argon/Animation";
+import { Slider } from "osu-standard-stable";
+import { Color4, Vector2 } from "osu-classes";
+import { DrawableStandardHitObject } from "./DrawableStandardHitObject";
 import SliderPathBuffer from "./SliderPathBuffer";
-import {DrawableSliderPath} from "./DrawableSliderPath";
-import type {PathGeometry} from "./DrawableSliderPath";
+import { DrawableSliderPath } from "./DrawableSliderPath";
+import type { PathGeometry } from "./DrawableSliderPath";
 
 export class DrawableSliderBody extends DrawableStandardHitObject<Slider> {
     readonly sliderPath: DrawableSliderPath;
 
-    get accentColor(): Color4 {
+    get accentColor(): Color4 | undefined {
         return this.sliderPath.accentColor;
     }
 
-    set accentColor(color: Color4) {
+    set accentColor(color: Color4 | undefined) {
         this.sliderPath.accentColor = color;
     }
 
@@ -35,45 +38,37 @@ export class DrawableSliderBody extends DrawableStandardHitObject<Slider> {
 
     constructor(
         hitObject: Slider,
-        accentColor: Color4 = new Color4(255, 255, 255),
+        accentColor: Color4 | undefined = undefined,
         borderColor: Color4 = new Color4(255, 255, 255),
         hidden = false,
         bodyAlpha = DrawableSliderPath.ARGON_PRO_BODY_ALPHA,
         pathBuffer = new SliderPathBuffer(),
-        appearance: StandardAppearance = new DefaultAppearance(),
+        private readonly component: SliderBodyComponent | null = new ArgonSliderBody()
     ) {
         super(hitObject, hidden);
-        this.sliderPath = new DrawableSliderPath(hitObject.path, accentColor, borderColor, bodyAlpha, pathBuffer, appearance);
+        this.sliderPath = new DrawableSliderPath(hitObject.path, accentColor, borderColor, bodyAlpha, pathBuffer, component);
     }
 
     draw(ctx: CanvasRenderingContext2D, time: number): void {
-        this.drawAt(
-            ctx,
-            this.hitObject.stackedStartPosition,
-            this.hitObject.radius,
-            this.opacity(time),
-        );
+        this.drawAt(ctx, this.hitObject.stackedStartPosition, this.hitObject.radius, this.opacity(time));
     }
 
     /** Draws the body with optional projected geometry without changing the hitobject's path. */
-    drawAt(ctx: CanvasRenderingContext2D, position: Vector2, radius: number, opacity = 1, points?: readonly Vector2[], geometry?: PathGeometry): void {
+    drawAt(
+        ctx: CanvasRenderingContext2D,
+        position: Vector2,
+        radius: number,
+        opacity = 1,
+        points?: readonly Vector2[],
+        geometry?: PathGeometry
+    ): void {
         this.sliderPath.draw(ctx, position, radius, opacity, points, geometry);
     }
 
     opacity(time: number): number {
-        if (this.hidden) {
-            const fadeStartTime = this.hitObject.startTime - this.hitObject.timePreempt + this.hitObject.timeFadeIn;
+        if (!this.component) return 0;
+        const input = hitObjectInput(this.hitObject, this.borderColor, this.hidden);
 
-            return this.hiddenOpacity(time, fadeStartTime, this.hitObject.endTime - fadeStartTime);
-        }
-
-        let opacity = super.opacity(time);
-
-        if (time > this.hitObject.endTime) {
-            opacity = this.fadeOutOpacity(time, this.hitObject.endTime);
-        }
-
-        return opacity;
+        return this.component.bodyOpacity?.(input, time) ?? sliderOpacity(input, time);
     }
 }
-

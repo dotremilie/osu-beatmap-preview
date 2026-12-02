@@ -1,14 +1,14 @@
-import {describe, expect, it} from "vitest";
-import TimeIntervalIndex, {TimeInterval} from "../src/utils/TimeIntervalIndex";
+import { describe, expect, it } from "vitest";
+import TimeIntervalIndex, { TimeInterval } from "../src/utils/TimeIntervalIndex";
 
 describe("TimeIntervalIndex", () => {
     it("includes both boundaries and long intervals while preserving reverse input order", () => {
         const index = new TimeIntervalIndex([
-            {startTime: 100, endTime: 200},
-            {startTime: -1000, endTime: 1000},
-            {startTime: 50, endTime: 100},
-            {startTime: 100, endTime: 100},
-            {startTime: 201, endTime: 300},
+            { startTime: 100, endTime: 200 },
+            { startTime: -1000, endTime: 1000 },
+            { startTime: 50, endTime: 100 },
+            { startTime: 100, endTime: 100 },
+            { startTime: 201, endTime: 300 },
         ]);
         const output: number[] = [];
 
@@ -23,11 +23,11 @@ describe("TimeIntervalIndex", () => {
     });
 
     it("matches overlap selection for shuffled intervals, changing windows, and seeks in both directions", () => {
-        const intervals: TimeInterval[] = Array.from({length: 2000}, (_,index) => ({
+        const intervals: TimeInterval[] = Array.from({ length: 2000 }, (_,index) => ({
             startTime: (index * 137) % 10000 - 1000,
             endTime: (index * 137) % 10000 - 1000 + index % 11 * 150,
         }));
-        intervals.push({startTime: -5000, endTime: 20000});
+        intervals.push({ startTime: -5000, endTime: 20000 });
         const index = new TimeIntervalIndex(intervals);
         const output: number[] = [];
 
@@ -44,7 +44,7 @@ describe("TimeIntervalIndex", () => {
     });
 
     it("reuses the output and clears it for empty or invalid queries", () => {
-        const index = new TimeIntervalIndex([{startTime: 0, endTime: 100}]);
+        const index = new TimeIntervalIndex([{ startTime: 0, endTime: 100 }]);
         const output = [42];
 
         index.query(0, 100, output);

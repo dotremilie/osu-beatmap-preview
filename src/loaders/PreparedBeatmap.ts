@@ -1,4 +1,4 @@
-import type {StandardBeatmap} from "osu-standard-stable";
+import type { StandardBeatmap } from "osu-standard-stable";
 
 const preparedBrand: unique symbol = Symbol("PreparedBeatmap");
 const validHandles = new WeakSet<object>();
@@ -11,8 +11,9 @@ export interface PreparedBeatmap {
 }
 
 export function createPreparedBeatmap(beatmap: StandardBeatmap): PreparedBeatmap {
-    const handle: PreparedBeatmap = Object.freeze({beatmap, clockRate: beatmap.difficulty.clockRate, [preparedBrand]: true as const});
+    const handle: PreparedBeatmap = Object.freeze({ beatmap, clockRate: beatmap.difficulty.clockRate, [preparedBrand]: true as const });
     validHandles.add(handle);
+
     return handle;
 }
 

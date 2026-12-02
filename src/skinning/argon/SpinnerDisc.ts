@@ -1,23 +1,18 @@
+import type { SkinContext } from "../SkinComponent";
 import MathUtils from "../../utils/MathUtils";
 
 /** Procedural counterparts of ArgonSpinnerRingArc, ProgressArc and Ticks. */
 export class DrawableSpinnerDisc {
     private static readonly RADIUS = 192;
     private static readonly RING_RADIUS = DrawableSpinnerDisc.RADIUS - 8;
-    private static readonly TICKS = Array.from({length: 25}, (_, index) => {
-        const angle = index / 25 * Math.PI * 2;
+    private static readonly TICKS = Array.from({ length: 25 }, (_, index) => {
+        const angle = (index / 25) * Math.PI * 2;
         const radius = DrawableSpinnerDisc.RING_RADIUS * 0.75;
 
-        return {x: Math.sin(angle) * radius, y: Math.cos(angle) * radius, rotation: -angle - Math.PI * 2 / 3};
+        return { x: Math.sin(angle) * radius, y: Math.cos(angle) * radius, rotation: -angle - (Math.PI * 2) / 3 };
     });
 
-    draw(
-        ctx: CanvasRenderingContext2D,
-        progress: number,
-        rotation: number,
-        tracking: number,
-        completion: number,
-    ): void {
+    draw(ctx: SkinContext, progress: number, rotation: number, tracking: number, completion: number): void {
         this.drawGlow(ctx, progress, tracking);
         this.drawTicks(ctx, rotation);
 
@@ -31,7 +26,7 @@ export class DrawableSpinnerDisc {
         this.drawProgress(ctx, progress, completion);
     }
 
-    private drawGlow(ctx: CanvasRenderingContext2D, progress: number, tracking: number): void {
+    private drawGlow(ctx: SkinContext, progress: number, tracking: number): void {
         const scale = MathUtils.lerp(progress, 0.1, 0.98);
         const radius = DrawableSpinnerDisc.RING_RADIUS * scale;
         const outerRadius = (DrawableSpinnerDisc.RING_RADIUS + 40) * scale;
@@ -48,8 +43,9 @@ export class DrawableSpinnerDisc {
         ctx.fill();
     }
 
-    private drawTicks(ctx: CanvasRenderingContext2D, rotation: number): void {
+    private drawTicks(ctx: SkinContext, rotation: number): void {
         ctx.save();
+
         try {
             ctx.rotate(rotation);
             ctx.strokeStyle = "white";
@@ -61,6 +57,7 @@ export class DrawableSpinnerDisc {
 
             for (const tick of DrawableSpinnerDisc.TICKS) {
                 ctx.save();
+
                 try {
                     ctx.translate(tick.x, tick.y);
                     ctx.rotate(tick.rotation);
@@ -83,12 +80,14 @@ export class DrawableSpinnerDisc {
         }
     }
 
-    private drawProgress(ctx: CanvasRenderingContext2D, progress: number, completion: number): void {
+    private drawProgress(ctx: SkinContext, progress: number, completion: number): void {
+        if (completion >= 1) return;
         const radius = DrawableSpinnerDisc.RADIUS;
         const thickness = radius * 0.12;
         const sweep = 0.15 * Math.PI * 2;
 
         ctx.save();
+
         try {
             ctx.globalAlpha *= 1 - completion;
 
@@ -117,13 +116,7 @@ export class DrawableSpinnerDisc {
         }
     }
 
-    private drawArc(
-        ctx: CanvasRenderingContext2D,
-        radius: number,
-        thickness: number,
-        angle: number,
-        sweep: number,
-    ): void {
+    private drawArc(ctx: SkinContext, radius: number, thickness: number, angle: number, sweep: number): void {
         if (sweep <= 0) return;
 
         ctx.beginPath();

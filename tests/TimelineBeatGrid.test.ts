@@ -1,6 +1,6 @@
-import {ControlPointGroup, TimingPoint, TimeSignature} from "osu-classes";
-import {describe, expect, it, vi} from "vitest";
-import {getTimelineTicks} from "../src/utils/TimelineBeatGrid";
+import { ControlPointGroup, TimingPoint, TimeSignature } from "osu-classes";
+import { describe, expect, it, vi } from "vitest";
+import { getTimelineTicks } from "../src/utils/TimelineBeatGrid";
 
 function timingPoint(startTime: number, beatLength: number, timeSignature = TimeSignature.SimpleQuadruple) {
     const point = new TimingPoint(new ControlPointGroup(startTime));
@@ -28,15 +28,15 @@ describe("TimelineBeatGrid", () => {
         const ticks = getTimelineTicks([timingPoint(250, 500)], 250, 1250, 4);
 
         expect(ticks).toEqual([
-            {time: 250, kind: "bar", divisor: 1},
-            {time: 375, kind: "subdivision", divisor: 4},
-            {time: 500, kind: "subdivision", divisor: 2},
-            {time: 625, kind: "subdivision", divisor: 4},
-            {time: 750, kind: "beat", divisor: 1},
-            {time: 875, kind: "subdivision", divisor: 4},
-            {time: 1000, kind: "subdivision", divisor: 2},
-            {time: 1125, kind: "subdivision", divisor: 4},
-            {time: 1250, kind: "beat", divisor: 1},
+            { time: 250, kind: "bar", divisor: 1 },
+            { time: 375, kind: "subdivision", divisor: 4 },
+            { time: 500, kind: "subdivision", divisor: 2 },
+            { time: 625, kind: "subdivision", divisor: 4 },
+            { time: 750, kind: "beat", divisor: 1 },
+            { time: 875, kind: "subdivision", divisor: 4 },
+            { time: 1000, kind: "subdivision", divisor: 2 },
+            { time: 1125, kind: "subdivision", divisor: 4 },
+            { time: 1250, kind: "beat", divisor: 1 },
         ]);
     });
 
@@ -44,10 +44,10 @@ describe("TimelineBeatGrid", () => {
         const ticks = getTimelineTicks([timingPoint(250, 500)], -1750, 0, 1);
 
         expect(ticks).toEqual([
-            {time: -1750, kind: "bar", divisor: 1},
-            {time: -1250, kind: "beat", divisor: 1},
-            {time: -750, kind: "beat", divisor: 1},
-            {time: -250, kind: "beat", divisor: 1},
+            { time: -1750, kind: "bar", divisor: 1 },
+            { time: -1250, kind: "beat", divisor: 1 },
+            { time: -750, kind: "beat", divisor: 1 },
+            { time: -250, kind: "beat", divisor: 1 },
         ]);
     });
 
@@ -56,13 +56,13 @@ describe("TimelineBeatGrid", () => {
         const ticks = getTimelineTicks(points, 250, 2850, 1);
 
         expect(ticks).toEqual([
-            {time: 250, kind: "bar", divisor: 1},
-            {time: 750, kind: "beat", divisor: 1},
-            {time: 1250, kind: "bar", divisor: 1},
-            {time: 1650, kind: "beat", divisor: 1},
-            {time: 2050, kind: "beat", divisor: 1},
-            {time: 2450, kind: "bar", divisor: 1},
-            {time: 2850, kind: "beat", divisor: 1},
+            { time: 250, kind: "bar", divisor: 1 },
+            { time: 750, kind: "beat", divisor: 1 },
+            { time: 1250, kind: "bar", divisor: 1 },
+            { time: 1650, kind: "beat", divisor: 1 },
+            { time: 2050, kind: "beat", divisor: 1 },
+            { time: 2450, kind: "bar", divisor: 1 },
+            { time: 2850, kind: "beat", divisor: 1 },
         ]);
     });
 
@@ -70,9 +70,9 @@ describe("TimelineBeatGrid", () => {
         const points = [timingPoint(250, 500), timingPoint(1130, 400)];
 
         expect(getTimelineTicks(points, 1000, 1950, 1)).toEqual([
-            {time: 1130, kind: "bar", divisor: 1},
-            {time: 1530, kind: "beat", divisor: 1},
-            {time: 1930, kind: "beat", divisor: 1},
+            { time: 1130, kind: "bar", divisor: 1 },
+            { time: 1530, kind: "beat", divisor: 1 },
+            { time: 1930, kind: "beat", divisor: 1 },
         ]);
     });
 
@@ -80,13 +80,13 @@ describe("TimelineBeatGrid", () => {
         const ticks = getTimelineTicks([timingPoint(130, 600)], 130, 1330, 3);
 
         expect(ticks).toEqual([
-            {time: 130, kind: "bar", divisor: 1},
-            {time: 330, kind: "subdivision", divisor: 3},
-            {time: 530, kind: "subdivision", divisor: 3},
-            {time: 730, kind: "beat", divisor: 1},
-            {time: 930, kind: "subdivision", divisor: 3},
-            {time: 1130, kind: "subdivision", divisor: 3},
-            {time: 1330, kind: "beat", divisor: 1},
+            { time: 130, kind: "bar", divisor: 1 },
+            { time: 330, kind: "subdivision", divisor: 3 },
+            { time: 530, kind: "subdivision", divisor: 3 },
+            { time: 730, kind: "beat", divisor: 1 },
+            { time: 930, kind: "subdivision", divisor: 3 },
+            { time: 1130, kind: "subdivision", divisor: 3 },
+            { time: 1330, kind: "beat", divisor: 1 },
         ]);
     });
 
@@ -104,8 +104,8 @@ describe("TimelineBeatGrid", () => {
         const ticks = getTimelineTicks([], 0, TimingPoint.DEFAULT_BEAT_LENGTH, 1);
 
         expect(ticks).toEqual([
-            {time: 0, kind: "bar", divisor: 1},
-            {time: TimingPoint.DEFAULT_BEAT_LENGTH, kind: "beat", divisor: 1},
+            { time: 0, kind: "bar", divisor: 1 },
+            { time: TimingPoint.DEFAULT_BEAT_LENGTH, kind: "beat", divisor: 1 },
         ]);
     });
 
@@ -113,11 +113,11 @@ describe("TimelineBeatGrid", () => {
         const ticks = getTimelineTicks([timingPoint(250, 500)], 250, 2250, 8, 200);
 
         expect(ticks).toEqual([
-            {time: 250, kind: "bar", divisor: 1},
-            {time: 750, kind: "beat", divisor: 1},
-            {time: 1250, kind: "beat", divisor: 1},
-            {time: 1750, kind: "beat", divisor: 1},
-            {time: 2250, kind: "bar", divisor: 1},
+            { time: 250, kind: "bar", divisor: 1 },
+            { time: 750, kind: "beat", divisor: 1 },
+            { time: 1250, kind: "beat", divisor: 1 },
+            { time: 1750, kind: "beat", divisor: 1 },
+            { time: 2250, kind: "bar", divisor: 1 },
         ]);
     });
 
@@ -125,7 +125,7 @@ describe("TimelineBeatGrid", () => {
         const ticks = getTimelineTicks([timingPoint(250, 500)], 250, 6250, 4, 1500);
 
         expect(ticks.length).toBeGreaterThan(1);
-        expect(ticks[0]).toEqual({time: 250, kind: "bar", divisor: 1});
+        expect(ticks[0]).toEqual({ time: 250, kind: "bar", divisor: 1 });
         expect(ticks.every(tick => tick.kind === "bar" && (tick.time - 250) % 2000 === 0)).toBe(true);
         expect(ticks.slice(1).every((tick, index) => tick.time - ticks[index].time >= 1500)).toBe(true);
     });
@@ -133,12 +133,14 @@ describe("TimelineBeatGrid", () => {
 
 describe("density across timing changes", () => {
     it("bounds a grid with 10,000 closely spaced phase resets", () => {
-        const points = Array.from({length: 10000}, (_, index) => timingPoint(index * 2, 500));
+        const points = Array.from({ length: 10000 }, (_, index) => timingPoint(index * 2, 500));
         const ticks = getTimelineTicks(points, 0, 20000, 16, 93.75);
         expect(ticks.length).toBeLessThanOrEqual(Math.ceil(20000 / 93.75) + 1);
+
         for (let index = 1; index < ticks.length; index++) {
             expect(ticks[index].time - ticks[index - 1].time).toBeGreaterThanOrEqual(93.75);
         }
+
         expect(ticks.every(tick => tick.kind === "bar")).toBe(true);
         expect(ticks[0].time).toBe(0);
     });
@@ -146,7 +148,7 @@ describe("density across timing changes", () => {
     it("retains a stronger nearby tick at its actual time and earlier equal-priority ticks", () => {
         const points = [timingPoint(0, 500), timingPoint(540, 500), timingPoint(550, 500)];
         const ticks = getTimelineTicks(points, 450, 650, 4, 100);
-        expect(ticks).toEqual([{time: 540, kind: "bar", divisor: 1}]);
+        expect(ticks).toEqual([{ time: 540, kind: "bar", divisor: 1 }]);
     });
 
     it("starts from the active segment without visiting earlier timing points", () => {

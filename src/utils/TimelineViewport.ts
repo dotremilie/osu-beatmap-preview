@@ -3,8 +3,10 @@ import MathUtils from "./MathUtils";
 export interface TimelineOptions {
     /** Visible duration in playback milliseconds, clamped to 250–60,000. */
     timeRange?: number;
+
     /** Number of ruler subdivisions per beat, from 1 to 16. Defaults to 4. */
     beatSnapDivisor?: number;
+
     /** Hitobject radius in logical canvas pixels. Defaults to 16. */
     objectRadius?: number;
 }

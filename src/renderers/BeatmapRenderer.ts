@@ -1,5 +1,5 @@
 import Renderer from "./Renderer";
-import {assertPreparedBeatmap, PreparedBeatmap} from "../loaders/PreparedBeatmap";
+import { assertPreparedBeatmap, PreparedBeatmap } from "../loaders/PreparedBeatmap";
 
 export default abstract class BeatmapRenderer<TDrawable> extends Renderer {
     protected constructor(
@@ -10,5 +10,6 @@ export default abstract class BeatmapRenderer<TDrawable> extends Renderer {
         super(ctx);
         assertPreparedBeatmap(prepared);
     }
+
     public get beatmap(): PreparedBeatmap["beatmap"] { return this.prepared.beatmap; }
 }

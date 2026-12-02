@@ -1,20 +1,24 @@
-import {timelineProjection} from "../internal/Projections";
+import ArgonSkin from "../skinning/ArgonSkin";
+import type Skin from "../skinning/Skin";
+import { timelineProjection } from "../internal/Projections";
 import StandardTimelineRenderer from "../renderers/StandardTimelineRenderer";
-import TimelineViewport, {TimelineOptions} from "../utils/TimelineViewport";
-import BeatmapPreviewer, {BeatmapPreviewOptions} from "./BeatmapPreviewer";
+import TimelineViewport, { TimelineOptions } from "../utils/TimelineViewport";
+import BeatmapPreviewer, { BeatmapPreviewOptions } from "./BeatmapPreviewer";
 
-export interface TimelinePreviewOptions extends Omit<BeatmapPreviewOptions, "offset">, TimelineOptions {}
+export interface TimelinePreviewOptions extends Omit<BeatmapPreviewOptions, "offset">, TimelineOptions {
+    skin?: Skin;
+}
 
 export default class StandardTimelinePreviewer extends BeatmapPreviewer<StandardTimelineRenderer> {
     private readonly viewport: TimelineViewport;
 
     constructor(canvas: HTMLCanvasElement, options: TimelinePreviewOptions = {}) {
         const viewport = new TimelineViewport(options);
+        const skin = options.skin ?? new ArgonSkin();
 
-        super(canvas, (ctx, prepared) => new StandardTimelineRenderer(ctx, prepared, viewport), timelineProjection, {
+        super(canvas, (ctx, prepared) => new StandardTimelineRenderer(ctx, prepared, viewport, { skin }), timelineProjection, {
             ...options,
             height: options.height ?? 40,
-
         });
 
         this.viewport = viewport;

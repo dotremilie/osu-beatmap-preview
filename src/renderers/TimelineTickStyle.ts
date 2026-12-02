@@ -1,4 +1,4 @@
-import {TimelineTick} from "../utils/TimelineBeatGrid";
+import { TimelineTick } from "../utils/TimelineBeatGrid";
 
 const TICK_COLORS: Readonly<Record<number, string>> = {
     1: "#ffffff",
@@ -14,17 +14,20 @@ const TICK_COLORS: Readonly<Record<number, string>> = {
     16: "#6644cc",
 };
 
+function getTickHeightRatio(tick: TimelineTick): number {
+    if (tick.kind === "bar") return 1;
+    if (tick.divisor === 1 || tick.divisor === 2) return 0.9;
+    if (tick.divisor === 3 || tick.divisor === 4) return 0.8;
+    if (tick.divisor === 6 || tick.divisor === 8) return 0.7;
+
+    return 0.6;
+}
+
 /** Combines osu!lazer's divisor colors with a compact, bottom-aligned ruler. */
 export function getTimelineTickStyle(tick: TimelineTick) {
-    const {divisor} = tick;
-    const heightRatio = tick.kind === "bar" ? 1
-        : divisor === 1 || divisor === 2 ? 0.9
-        : divisor === 3 || divisor === 4 ? 0.8
-        : divisor === 6 || divisor === 8 ? 0.7 : 0.6;
-
     return {
-        color: TICK_COLORS[divisor] ?? "#ff0000",
+        color: TICK_COLORS[tick.divisor] ?? "#ff0000",
         width: tick.kind === "bar" ? 2 : 1,
-        height: 10 * heightRatio,
+        height: 10 * getTickHeightRatio(tick),
     };
 }

@@ -1,10 +1,10 @@
-import {describe, expect, it} from "vitest";
-import {TimelineViewport} from "../src";
+import { describe, expect, it } from "vitest";
+import { TimelineViewport } from "../src";
 
 describe("TimelineViewport", () => {
     it("configures object radius independently of time mapping", () => {
         expect(new TimelineViewport().objectRadius).toBe(16);
-        const viewport = new TimelineViewport({objectRadius: 20});
+        const viewport = new TimelineViewport({ objectRadius: 20 });
         expect(viewport.objectRadius).toBe(20);
 
         viewport.objectRadius = 6.5;
@@ -16,8 +16,8 @@ describe("TimelineViewport", () => {
     it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
         "rejects invalid object radius %s without changing its value",
         (value) => {
-            const viewport = new TimelineViewport({objectRadius: 20});
-            expect(() => new TimelineViewport({objectRadius: value})).toThrow(RangeError);
+            const viewport = new TimelineViewport({ objectRadius: 20 });
+            expect(() => new TimelineViewport({ objectRadius: value })).toThrow(RangeError);
             expect(() => { viewport.objectRadius = value; }).toThrow(RangeError);
             expect(viewport.objectRadius).toBe(20);
         },
@@ -26,7 +26,7 @@ describe("TimelineViewport", () => {
     it("configures and changes beat snapping independently of zoom", () => {
         expect(new TimelineViewport().beatSnapDivisor).toBe(4);
 
-        const viewport = new TimelineViewport({timeRange: 2000, beatSnapDivisor: 3});
+        const viewport = new TimelineViewport({ timeRange: 2000, beatSnapDivisor: 3 });
         expect(viewport.beatSnapDivisor).toBe(3);
 
         viewport.beatSnapDivisor = 16;
@@ -41,16 +41,16 @@ describe("TimelineViewport", () => {
     it.each([0, -1, 1.5, 17, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
         "rejects invalid beat snap divisor %s without changing the configuration",
         (value) => {
-            const viewport = new TimelineViewport({beatSnapDivisor: 3});
+            const viewport = new TimelineViewport({ beatSnapDivisor: 3 });
 
-            expect(() => new TimelineViewport({beatSnapDivisor: value})).toThrow(RangeError);
+            expect(() => new TimelineViewport({ beatSnapDivisor: value })).toThrow(RangeError);
             expect(() => { viewport.beatSnapDivisor = value; }).toThrow(RangeError);
             expect(viewport.beatSnapDivisor).toBe(3);
         },
     );
 
     it("keeps the supplied time centered while scrolling and zooming", () => {
-        const viewport = new TimelineViewport({timeRange: 4000});
+        const viewport = new TimelineViewport({ timeRange: 4000 });
 
         expect(viewport.timeAtPosition(0, 10_000, 800)).toBe(8000);
         expect(viewport.timeAtPosition(400, 10_000, 800)).toBe(10_000);
@@ -81,7 +81,7 @@ describe("TimelineViewport", () => {
     });
 
     it("clamps extreme positive zooms and ranges to usable limits", () => {
-        const viewport = new TimelineViewport({timeRange: 1});
+        const viewport = new TimelineViewport({ timeRange: 1 });
 
         expect(viewport.timeRange).toBe(250);
         viewport.timeRange = 100_000;
@@ -95,9 +95,9 @@ describe("TimelineViewport", () => {
     it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
         "rejects invalid range or zoom %s without changing the view",
         (value) => {
-            const viewport = new TimelineViewport({timeRange: 2000});
+            const viewport = new TimelineViewport({ timeRange: 2000 });
 
-            expect(() => new TimelineViewport({timeRange: value})).toThrow(RangeError);
+            expect(() => new TimelineViewport({ timeRange: value })).toThrow(RangeError);
             expect(() => { viewport.timeRange = value; }).toThrow(RangeError);
             expect(() => viewport.zoom(value)).toThrow(RangeError);
             expect(viewport.timeRange).toBe(2000);

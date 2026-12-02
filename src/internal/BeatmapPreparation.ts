@@ -1,5 +1,5 @@
-import {IBeatmap, Ruleset} from "osu-classes";
-import {BeatmapDecoder} from "osu-parsers";
+import { IBeatmap, Ruleset } from "osu-classes";
+import { BeatmapDecoder } from "osu-parsers";
 
 export interface BeatmapLoaderOptions { mods?: number; }
 
@@ -20,6 +20,7 @@ export default class BeatmapPreparation<TRuleset extends Ruleset> {
         const mods = this.ruleset.createModCombination(options.mods ?? 0);
         const result = this.ruleset.applyToBeatmapWithMods(workingBeatmap, mods) as ReturnType<TRuleset["applyToBeatmapWithMods"]>;
         result.base = source;
+
         return result;
     }
 }

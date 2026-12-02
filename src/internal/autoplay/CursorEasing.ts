@@ -7,6 +7,7 @@ export function outElasticHalf(progress: number): number {
     const frequency = 2 * Math.PI / 0.3;
     const offset = 0.3 / 4;
     const endOffset = Math.pow(2, -10) * Math.sin((0.5 - offset) * frequency);
+
     return Math.pow(2, -10 * progress) * Math.sin((0.5 * progress - offset) * frequency)
         + 1 - endOffset * progress;
 }

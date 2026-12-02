@@ -32,6 +32,7 @@ export default class CanvasSurface {
         this.canvas.style.width = `${width}px`;
         this.canvas.style.height = `${height}px`;
         this.ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+
         return true;
     }
 
@@ -40,6 +41,7 @@ export default class CanvasSurface {
     public draw(projection: CanvasProjection, paint: () => void): void {
         this.clear();
         this.ctx.save();
+
         try {
             projection(this.ctx, this.width, this.height);
             paint();

@@ -1,109 +1,39 @@
-import type {Color4} from "osu-classes";
-import DefaultAppearance, {StandardAppearance} from "../../internal/appearance/DefaultAppearance";
-import type {Slider, SliderRepeat} from "osu-standard-stable";
-import {DrawableStandardHitObject} from "./DrawableStandardHitObject";
+import type { Slider, SliderRepeat } from "osu-standard-stable";
+import type { Color4 } from "osu-classes";
+import { DrawableStandardHitObject } from "./DrawableStandardHitObject";
+import ArgonReverseArrow from "../../skinning/argon/ArgonReverseArrow";
+import type { SkinComponent, ReverseArrowInput } from "../../skinning/SkinComponent";
+import { hitObjectInput } from "../../internal/SkinInputs";
+import { drawSkinComponent } from "../../internal/DrawSkinComponent";
 
-/**
- * Canvas implementation of osu!'s Argon reverse arrow.
- *
- * The original consists of a pulsing capsule and double-chevron layered over
- * `repeat-edge-piece`. The edge piece is reproduced with canvas gradients so
- * rendering does not depend on loading a skin texture.
- */
 export class DrawableSliderRepeat extends DrawableStandardHitObject<SliderRepeat> {
-    private static readonly LOOP_DURATION = 300;
-    private static readonly MOVE_OUT_DURATION = 35;
-    private static readonly MOVE_IN_DURATION = 250;
-    private static readonly FADE_IN_DURATION = 150;
-
-    private readonly animDuration: number;
-
-    constructor(hitObject: SliderRepeat, private readonly slider: Slider, private readonly color: Color4, hidden = false, private readonly appearance: StandardAppearance = new DefaultAppearance()) {
+    private readonly cachedRotation: number;
+    constructor(
+        hitObject: SliderRepeat,
+        private readonly slider: Slider,
+        private readonly color: Color4,
+        hidden = false,
+        private readonly component: SkinComponent<ReverseArrowInput> | null = new ArgonReverseArrow()
+    ) {
         super(hitObject, hidden);
-        this.animDuration = Math.min(300, hitObject.spanDuration);
+        this.cachedRotation = this.computeRotation();
     }
 
-    draw(ctx: CanvasRenderingContext2D, time: number): void {
-        const opacity = this.opacity(time);
-
-        if (opacity <= 0) return;
-
-        const {radius, stackedStartPosition} = this.hitObject;
-        const pulse = this.pulseAt(time);
-        const hitScale = this.scale(time);
-
-        ctx.save();
-        try {
-            ctx.translate(stackedStartPosition.x, stackedStartPosition.y);
-            ctx.rotate(this.rotation());
-            ctx.scale(hitScale, hitScale);
-            ctx.globalAlpha *= opacity;
-
-            this.appearance.repeatEdge(ctx, radius, pulse.sideOffset);
-            this.appearance.repeatMain(ctx, radius, pulse.mainScale, this.color);
-        } finally {
-            ctx.restore();
-        }
-    }
-
-    opacity(time: number): number {
-        const fadeInStart = this.hitObject.startTime - this.hitObject.timePreempt;
-        const fadeInDuration = this.hitObject.repeatIndex > 0
-            ? Math.min(this.hitObject.spanDuration, DrawableSliderRepeat.FADE_IN_DURATION)
-            : DrawableSliderRepeat.FADE_IN_DURATION;
-        const fadeInOpacity = DrawableStandardHitObject.clamp01(
-            (time - fadeInStart) / Math.max(1, fadeInDuration),
-        );
-
-        if (time <= this.hitObject.startTime) return fadeInOpacity;
-        if (this.hidden) return 0;
-
-        const fadeOutProgress = DrawableStandardHitObject.clamp01(
-            (time - this.hitObject.startTime) / Math.max(1, this.animDuration),
-        );
-
-        // Easing.Out in osu!framework is an out-quadratic easing.
-        return fadeInOpacity * (1 - DrawableSliderRepeat.easeOut(fadeOutProgress));
-    }
-
-    scale(time: number): number {
-        if (time <= this.hitObject.startTime) return 1;
-
-        const progress = DrawableStandardHitObject.clamp01(
-            (time - this.hitObject.startTime) / Math.max(1, this.animDuration),
-        );
-
-        return 1 + DrawableSliderRepeat.easeOut(progress) * 0.5;
-    }
-
-    private pulseAt(time: number): {mainScale: number; sideOffset: number} {
-        const animationStartTime = this.hitObject.startTime - this.hitObject.timePreempt;
-        const loopTime = ((time - animationStartTime) % DrawableSliderRepeat.LOOP_DURATION
-            + DrawableSliderRepeat.LOOP_DURATION) % DrawableSliderRepeat.LOOP_DURATION;
-
-        let progress: number;
-
-        if (loopTime < DrawableSliderRepeat.MOVE_OUT_DURATION) {
-            progress = DrawableSliderRepeat.easeOut(loopTime / DrawableSliderRepeat.MOVE_OUT_DURATION);
-
-            return {
-                mainScale: 1 + progress * 0.3,
-                sideOffset: progress,
-            };
-        }
-
-        progress = DrawableSliderRepeat.easeOut(DrawableStandardHitObject.clamp01(
-            (loopTime - DrawableSliderRepeat.MOVE_OUT_DURATION) / DrawableSliderRepeat.MOVE_IN_DURATION,
-        ));
-
+    private get input(): ReverseArrowInput {
         return {
-            mainScale: 1.3 - progress * 0.3,
-            sideOffset: 1 - progress,
+            ...hitObjectInput(this.hitObject, this.color, this.hidden),
+            rotation: this.cachedRotation,
+            repeatIndex: this.hitObject.repeatIndex,
+            spanDuration: this.hitObject.spanDuration,
         };
     }
 
-    /** Returns the angle of the slider path pointing inward from this repeat. */
-    private rotation(): number {
+    draw(ctx: CanvasRenderingContext2D, time: number): void {
+        if (!this.component) return;
+        drawSkinComponent(ctx, this.component, this.input, time);
+    }
+
+    private computeRotation(): number {
         const path = this.slider.path.path;
 
         if (path.length < 2) return 0;
@@ -123,11 +53,5 @@ export class DrawableSliderRepeat extends DrawableStandardHitObject<SliderRepeat
         }
 
         return 0;
-    }
-
-    /** Draws the Argon repeat-edge-piece using canvas gradients. */
-
-    private static easeOut(progress: number): number {
-        return progress * (2 - progress);
     }
 }
