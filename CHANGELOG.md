@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.5.0 - 2026-12-02
+
+### Added
+
+- Constructor-supplied skins for standard playfield/timeline previewers and direct renderers, with the existing Argon presentation as the default.
+- Exported complete Argon and Sprite component sets covering every standard playfield slot (including `SpriteHitCircle`, `SpriteApproachCircle`, `SpriteSliderBall`, `SpriteSliderFollowCircle`, `SpriteSliderTick`, `SpriteReverseArrow`, `SpriteSpinner`, `SpriteFollowPoint`, `SpriteCursor`, `SpriteCursorTrail`, and `SpriteComponent`), with optional combo-colour tinting, animated `SpriteSequence` frames, `SpriteFont` combo digits, palette fallback, and optional visible slider tails.
+- Classic shaded and default alpha-gradient slider bodies with bounded raster caches and fade-independent shaded rendering.
+- Antialias shaded slider silhouettes and border transitions at the actual backing resolution, including reduced-resolution caches.
+- `Drawable` base class with `Sprite` and `SpriteText` graphics primitives owning canvas state, blending, cropping, and cached multiplicative tinting.
+- Demo startup skin examples, interactive `.osz`/`.osk` import, browser pixel/benchmark checks, and readability linting (`oxlint` + `@stylistic/eslint-plugin`).
+
+### Changed
+
+- Extracted existing Argon styling and animations from drawable orchestration; preserved the default rendering, timeline projection, and resource ownership.
+- Kept generic skin components drawing-only, moved cursor press-scale evaluation entirely into Argon, and shared component invocation and canvas isolation across drawables.
+- Split shaded rasterization into profile lookup, segment binning, distance evaluation, and shading functions.
+
+### Fixed
+
+- Match lazer's Argon follow-point glyph sizing, vertical gradient coordinates, and dark trailing-chevron tint while retaining fade alpha.
+- Forward Hidden state to supplied slider-ball/follow-circle components and preserve timeline raster resolution when visible circles need no path buffers.
+- Snapshot cached slider profiles and handle SVG animated-length dimensions when cropping supplied sprites.
+- Clean up browser-check processes/profiles after failed startup and bound debugging requests with timeouts and connection-close handling.
+- Keep reusable slider rasters when a frame exceeds the cache entry limit, enforce tiny backing pixel caps, and handle zero-preempt/fade animations without non-finite values.
+- Preserve canvas transforms, clipping, alpha, and blend modes when drawing shaded bodies; skip replay/follow-point work for null components.
+
 ## 0.4.0 - 2026-11-04
 
 ### Added

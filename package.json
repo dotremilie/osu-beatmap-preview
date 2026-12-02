@@ -1,6 +1,6 @@
 {
   "name": "osu-beatmap-preview",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Canvas renderer for osu!standard beatmap previews.",
   "license": "MIT",
   "author": "dotremilie",
@@ -25,13 +25,12 @@
   },
   "files": [
     "dist",
-    "assets",
+    "assets/fonts",
+    "assets/logo-128.png",
     "README.md",
     "USAGE.md",
     "MIGRATION.md",
-    "DEVELOPMENT.md",
     "CHANGELOG.md",
-    "ROADMAP.md",
     "LICENSE"
   ],
   "publishConfig": {
@@ -39,6 +38,8 @@
   },
   "scripts": {
     "clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist', { recursive: true, force: true });\"",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit && tsc -p tsconfig.demo.json --noEmit",
     "test": "vitest run",
     "build": "npm run clean && vite build && tsc -p tsconfig.build.json",
@@ -52,6 +53,8 @@
     "osu-standard-stable": "^5.0.1"
   },
   "devDependencies": {
+    "@stylistic/eslint-plugin": "^6.0.1",
+    "oxlint": "^1.96.0",
     "typescript": "~7.0.2",
     "vite": "^8.1.5",
     "vitest": "^4.1.10"

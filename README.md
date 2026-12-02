@@ -20,6 +20,7 @@ Render osu!standard beatmaps in a browser with no UI framework dependency. The l
 
 - Argon-style playfield objects, including sliders, spinners, and animated follow points. Complex Bézier and Catmull slider paths are supported.
 - Optional autoplay cursor and trail.
+- Consumer-supplied skins with Argon defaults, sprite components, and shaded classic/default slider bodies.
 - Timeline preview with a beat ruler, zoom, and seeking.
 - Combo colors, mods, and prepared beatmaps that can be shared across independent views.
 - Bundled Torus font assets for combo numbers.
@@ -50,7 +51,7 @@ Call `render(timeMs)` whenever the playback time changes. For autoplay, a shared
 
 ## Documentation
 
-- [Usage and API](USAGE.md) — autoplay cursor, prepared beatmaps, timeline, and renderer details.
+- [Usage and API](USAGE.md) — skins, autoplay cursor, prepared beatmaps, timeline, and renderer details.
 - [Migration guide](MIGRATION.md) — changes from 0.2.0 and 0.3.0.
 - [Development guide](DEVELOPMENT.md) — setup, checks, and the interactive demo.
 - [Changelog](CHANGELOG.md) and [roadmap](ROADMAP.md).
