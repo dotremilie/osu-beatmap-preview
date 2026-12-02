@@ -1,0 +1,53 @@
+/* Material Design 3 — Dark-Only Design Tokens
+   Seed: osu! Pink (#FF66AA) + Argon Periwinkle Tertiary (#B4C5FF) */
+:root {
+    color-scheme: dark;
+
+    --md-sys-color-primary: #ffb0d0;
+    --md-sys-color-on-primary: #5e1138;
+    --md-sys-color-primary-container: #7b294f;
+    --md-sys-color-on-primary-container: #ffd8e7;
+
+    --md-sys-color-secondary: #e2bdcb;
+    --md-sys-color-on-secondary: #422934;
+    --md-sys-color-secondary-container: #5b3f4b;
+    --md-sys-color-on-secondary-container: #ffd9e6;
+
+    --md-sys-color-tertiary: #b4c5ff;
+    --md-sys-color-on-tertiary: #122c60;
+    --md-sys-color-tertiary-container: #2e4478;
+    --md-sys-color-on-tertiary-container: #dbe1ff;
+
+    --md-sys-color-error: #ffb4ab;
+    --md-sys-color-on-error: #690005;
+    --md-sys-color-error-container: #93000a;
+    --md-sys-color-on-error-container: #ffdad6;
+
+    --md-sys-color-surface-container-lowest: #0e0c11;
+    --md-sys-color-surface: #141218;
+    --md-sys-color-surface-container-low: #1d1b22;
+    --md-sys-color-surface-container: #211f26;
+    --md-sys-color-surface-container-high: #2b2930;
+    --md-sys-color-surface-container-highest: #36343b;
+
+    --md-sys-color-on-surface: #e7e0e8;
+    --md-sys-color-on-surface-variant: #cfc3cc;
+    --md-sys-color-outline: #988d96;
+    --md-sys-color-outline-variant: #4d444b;
+
+    --md-sys-typescale-brand: "Torus", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --md-sys-typescale-plain: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+    --md-sys-shape-corner-extra-small: 4px;
+    --md-sys-shape-corner-small: 8px;
+    --md-sys-shape-corner-medium: 12px;
+    --md-sys-shape-corner-large: 16px;
+    --md-sys-shape-corner-extra-large: 24px;
+    --md-sys-shape-corner-full: 9999px;
+
+    --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+    --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --md-sys-motion-duration-short2: 100ms;
+    --md-sys-motion-duration-short4: 200ms;
+    --md-sys-motion-duration-medium2: 300ms;
+}

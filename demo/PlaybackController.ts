@@ -21,6 +21,7 @@ export default class PlaybackController {
     private previousFrame = 0;
     private dirty = false;
     private disposed = false;
+    private externalTime?: () => number | null;
 
     constructor(
         private readonly render: () => void,
@@ -28,10 +29,23 @@ export default class PlaybackController {
         private readonly clock: FrameClock = browserClock,
     ) {}
 
+    public setExternalClock(getTimeMs?: () => number | null): void {
+        this.externalTime = getTimeMs;
+    }
+
     public load(durationMs: number, positionMs: number): void {
+        if (this.disposed) return;
         this.durationMs = Math.max(1, durationMs);
         this.seek(positionMs);
         this.setPlaying(true);
+        this.stateChanged();
+    }
+
+    /** Updates duration and position (e.g. on DT/HT clock-rate change) without altering playing state. */
+    public updateTiming(durationMs: number, positionMs: number): void {
+        if (this.disposed) return;
+        this.durationMs = Math.max(1, durationMs);
+        this.seek(positionMs);
         this.stateChanged();
     }
 
@@ -67,9 +81,16 @@ export default class PlaybackController {
 
     private advance(now: number): void {
         if (this.playing) {
-            this.positionMs += Math.max(0, now - this.previousFrame);
-            if (this.position >= this.duration) this.positionMs = 0;
+            const external = this.externalTime?.();
+
+            if (external !== null && external !== undefined && Number.isFinite(external)) {
+                this.positionMs = Math.max(0, Math.min(external, this.duration));
+            } else {
+                this.positionMs += Math.max(0, now - this.previousFrame);
+                if (this.position >= this.duration) this.positionMs = 0;
+            }
         }
+
         this.previousFrame = now;
     }
 
@@ -77,10 +98,12 @@ export default class PlaybackController {
         this.frameId = undefined;
         if (this.disposed) return;
         this.advance(now);
+
         if (this.dirty || this.playing) {
             this.dirty = false;
             this.render();
         }
+
         if (this.playing) this.frameId ??= this.clock.request(this.frame);
     };
 }
