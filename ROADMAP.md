@@ -1,11 +1,11 @@
 # Roadmap
 
-## Skinning
+## Skinning & rendering
 
-- Make the current procedural Argon appearance the built-in default skin.
-- Add a skinning API for consumer skin selection and assets, keeping drawable models and ruleset extension contracts internal.
-- Support visible slider tails through skins that provide them. The default Argon skin intentionally has no tail circle.
+- Consider an optional subpath export for classic `.osk` / `skin.ini` skin loading without increasing the core bundle size.
+- Reduce cold CPU rasterization cost for shaded slider bodies when seeking into dense uncached scenes.
 
 ## Other modes
 
-- Finish mania rendering before exposing it in the public package.
+- Finish osu!mania rendering (`src/internal/mania/`) before exposing it in the public package.
+- Evaluate osu!taiko and osu!catch previewers once the multi-ruleset boundaries settle.

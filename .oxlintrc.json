@@ -1,0 +1,76 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "off"
+  },
+  "ignorePatterns": [
+    "dist/**",
+    "demo-dist/**",
+    "node_modules/**",
+    "demo/node_modules/**",
+    "src/internal/mania/**"
+  ],
+  "jsPlugins": [
+    {
+      "name": "@stylistic",
+      "specifier": "@stylistic/eslint-plugin"
+    }
+  ],
+  "rules": {
+    "curly": ["error", "multi-line"],
+    "no-else-return": "error",
+    "no-lonely-if": "error",
+    "no-nested-ternary": "warn",
+    "one-var": ["error", "never"],
+    "@stylistic/block-spacing": ["error", "always"],
+    "@stylistic/brace-style": ["error", "1tbs", { "allowSingleLine": true }],
+    "@stylistic/lines-around-comment": [
+      "error",
+      {
+        "beforeBlockComment": true,
+        "allowBlockStart": true,
+        "allowClassStart": true,
+        "allowObjectStart": true,
+        "allowArrayStart": true,
+        "allowInterfaceStart": true,
+        "allowTypeStart": true,
+        "allowEnumStart": true,
+        "allowModuleStart": true
+      }
+    ],
+    "@stylistic/lines-between-class-members": [
+      "error",
+      "always",
+      { "exceptAfterSingleLine": true }
+    ],
+    "@stylistic/list-style": [
+      "error",
+      {
+        "overrides": {
+          "()": "off",
+          "[]": "off",
+          "<>": "off",
+          "{}": {
+            "singleLine": { "spacing": "always" },
+            "empty": "never"
+          }
+        }
+      }
+    ],
+    "@stylistic/no-multiple-empty-lines": [
+      "error",
+      { "max": 1, "maxEOF": 0, "maxBOF": 0 }
+    ],
+    "@stylistic/padded-blocks": ["error", "never"],
+    "@stylistic/padding-line-between-statements": [
+      "error",
+      { "blankLine": "always", "prev": "import", "next": "*" },
+      { "blankLine": "any", "prev": "import", "next": "import" },
+      { "blankLine": "always", "prev": "*", "next": ["return", "throw"] },
+      { "blankLine": "always", "prev": "*", "next": "multiline-block-like" },
+      { "blankLine": "always", "prev": "multiline-block-like", "next": "*" },
+      { "blankLine": "always", "prev": "*", "next": ["function", "class", "interface", "type"] },
+      { "blankLine": "always", "prev": ["function", "class", "interface", "type"], "next": "*" }
+    ]
+  }
+}
