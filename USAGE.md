@@ -83,7 +83,7 @@ Built-in sprite components are exported for every playfield visual slot, accepti
 - `SpriteSliderFollowCircle`: Follow-circle entrance, exit, and tick-pulse animation with optional `tint`.
 - `SpriteSliderTick` & `SpriteReverseArrow`: Slider tick pop-in/Hidden fade and beat-pulsing reverse arrow, each with optional `tint`.
 - `SpriteSpinner`: Supports both new-style (`top`/`bottom`/`middle`/`middle2`/`glow`) and old-style (`background`/`circle`/`metre`) spinner layers plus `approachCircle`.
-- `SpriteFollowPoint`: Trajectory fade/scale follow points with static or animated frames.
+- `SpriteFollowPoint`: Trajectory fade/scale follow points with static or animated frames. As in lazer, logical sprite pixels are multiplied by the object scale and the `1.5 -> 1.0` scale-in (optional extra `scale`, defaults to `1`), and artwork exceeding 128 x 64 logical pixels is centre-cropped per axis. For lazer's timing, give a sequence a `frameDurationMs` of `1000 / AnimationFramerate` when `skin.ini` sets it above `0`, otherwise `1000 / frames.length`.
 - `SpriteCursor` & `SpriteCursorTrail`: Classic-scaled cursor (`middle`, `centre`, `expand`, `rotate`) and additive smooth/disjoint trail (`disjoint`, `expand`, `visibleDiameter`), plus `spriteCursorScale`.
 
 `resolveSpriteFrame(source, elapsedMs)` is also exported for custom animated components. Multiplicative tinting uses a bounded per-image cache. Archive import, `skin.ini` parsing, fetching, and audio remain consumer responsibilities.

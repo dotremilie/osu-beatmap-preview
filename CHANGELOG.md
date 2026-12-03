@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Argon's trailing follow-point chevron no longer renders near-black when a transparent canvas is composited over a page: its dimming now comes from alpha instead of a dark colour. Opaque canvases look the same apart from rounding.
+- Sprite follow points are sized like osu!lazer. The default `SpriteFollowPoint` `scale` option changes from `1 / 1.6` to `1`, so they draw 1.6 times larger than before; pass `{ scale: 1 / 1.6 }` to keep the previous size.
+- Sprite follow-point art is centre-cropped to 128 x 64 logical pixels, as in osu!lazer, instead of 512 x 512. `Sprite` gains per-axis `maximumWidth` and `maximumHeight` options for this; other sprites are cropped as before.
+- Demo `.osk` import plays follow-point animations at lazer's speed: one loop per second unless `skin.ini` sets `AnimationFramerate`, instead of 60 frames per second.
+
 ## 0.5.0 - 2026-12-02
 
 ### Added

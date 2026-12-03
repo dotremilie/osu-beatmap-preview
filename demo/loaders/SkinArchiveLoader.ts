@@ -106,7 +106,7 @@ const SLOT_SPECS: readonly SlotSpec[] = [
     { slot: "sliderFollowCircle", baseName: "sliderfollowcircle", sequenceSeparator: "-" },
     { slot: "sliderTick", baseName: "sliderscorepoint", sequenceSeparator: "-" },
     { slot: "reverseArrow", baseName: "reversearrow", sequenceSeparator: "-" },
-    { slot: "followPoint", baseName: "followpoint", sequenceSeparator: "-", defaultFps: 60 },
+    { slot: "followPoint", baseName: "followpoint", sequenceSeparator: "-" },
     { slot: "cursor", baseName: "cursor", sequenceSeparator: "-" },
     { slot: "cursorMiddle", baseName: "cursormiddle" },
     { slot: "cursorTrail", baseName: "cursortrail", sequenceSeparator: "-" },
