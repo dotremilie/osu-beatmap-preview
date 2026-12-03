@@ -673,6 +673,36 @@ describe("supplied sprites", () => {
         expect(() => new SpriteCursorTrail(valid, { visibleDiameter: -1 })).toThrow(RangeError);
     });
 
+    const followPoint = { startX: 100, startY: 120, endX: 100, endY: 120, rotationRadians: 0, scale: 0.5, fadeInTimeMs: 0, fadeOutTimeMs: 800 };
+
+    it("draws follow point sprites at the object scale and 1.5 -> 1 scale-in only", () => {
+        const image = { width: 64, height: 32 } as ImageBitmap;
+        const sprite = new SpriteFollowPoint({ image, width: 64, height: 32 });
+        const { ctx, context } = surface();
+        sprite.draw(ctx, followPoint, 400);
+        expect(context.drawImage).toHaveBeenLastCalledWith(image, -16, -8, 32, 16);
+        sprite.draw(ctx, followPoint, 200);
+        expect(context.drawImage).toHaveBeenLastCalledWith(image, -18, -9, 36, 18);
+        new SpriteFollowPoint({ image, width: 64, height: 32 }, { scale: 0.5 }).draw(ctx, followPoint, 400);
+        expect(context.drawImage).toHaveBeenLastCalledWith(image, -8, -4, 16, 8);
+    });
+
+    it.each([
+        { name: "at the limit", width: 128, height: 64, density: 1, source: undefined, drawn: [128, 64] },
+        { name: "too wide", width: 200, height: 40, density: 1, source: [36, 0, 128, 40], drawn: [128, 40] },
+        { name: "too tall", width: 40, height: 200, density: 1, source: [0, 68, 40, 64], drawn: [40, 64] },
+        { name: "too wide and tall", width: 256, height: 256, density: 1, source: [64, 96, 128, 64], drawn: [128, 64] },
+        { name: "@2x at the limit", width: 128, height: 64, density: 2, source: undefined, drawn: [128, 64] },
+        { name: "@2x too wide and tall", width: 200, height: 100, density: 2, source: [72, 36, 256, 128], drawn: [128, 64] },
+        { name: "@2x too wide", width: 200, height: 40, density: 2, source: [72, 0, 256, 80], drawn: [128, 40] },
+    ])("centre-crops follow point art to 128 x 64 per axis: $name", ({ width, height, density, source, drawn }) => {
+        const image = { width: width * density, height: height * density } as ImageBitmap;
+        const { ctx, context } = surface();
+        new SpriteFollowPoint({ image, width, height }).draw(ctx, { ...followPoint, scale: 1 }, 400);
+        const destination = [-drawn[0] / 2, -drawn[1] / 2, ...drawn];
+        expect(context.drawImage.mock.calls).toEqual([[image, ...(source ?? []), ...destination]]);
+    });
+
     it("supports Hidden fade on SpriteSliderTick and SpriteReverseArrow and guards non-finite SpriteCursorTrail samples", () => {
         const asset = { image: { width: 32, height: 32 } as ImageBitmap, width: 32, height: 32 };
         const { ctx, context } = surface();
