@@ -513,6 +513,23 @@ describe("legacy .osk cursor and trail rendering", () => {
         osk.dispose();
     });
 
+    it.each([
+        { ini: undefined, followPointMs: 50 },
+        { ini: "[General]\nAnimationFramerate: 0", followPointMs: 50 },
+        { ini: "[General]\nAnimationFramerate: -1", followPointMs: 50 },
+        { ini: "[General]\nAnimationFramerate: 25", followPointMs: 40 },
+    ])("times follow point frames like lazer with skin.ini $ini", async ({ ini, followPointMs }) => {
+        const files = Array.from({ length: 20 }, (_, frame) => ({ name: `followpoint-${frame}.png`, data: new Uint8Array([1]) }));
+        if (ini) files.push({ name: "skin.ini", data: new TextEncoder().encode(ini) });
+        const osk = await loadSkinArchive(buildStoredZip(files), "Follow.osk", {
+            decodeSprite: async () => ({ asset: { image: {} as CanvasImageSource, width: 64, height: 64 } }),
+        });
+
+        expect(osk.sequences.followPoint?.frames).toHaveLength(20);
+        expect(osk.sequences.followPoint?.frameDurationMs).toBeCloseTo(followPointMs);
+        osk.dispose();
+    });
+
     it("renders sprite combo digits with overlap, animated followpoints, and legacy spinners", () => {
         const { ctx, calls } = mockCtx();
         const base = { image: {} as CanvasImageSource, width: 128, height: 128 };

@@ -13,9 +13,13 @@ const CHEVRON_OUTLINE =
 // SpriteIcon fits the cropped glyph texture, rather than the padded SVG view box.
 const CHEVRON_BOUNDS = { x: 27.49, y: 37.657, width: 265.016, height: 436.687 };
 const CHEVRON_COLOURS = ["#FC618F", "#BB1A41"];
-// SRGBColour multiplies the parent colours by Gray(0.2) in linear light.
-// Rounded back to sRGB bytes; the trailing glyph retains the parent's alpha.
-const TRAILING_CHEVRON_COLOURS = ["#320D18", "#230106"];
+// SRGBColour multiplies the parent colours by Gray(0.2) in linear light, which
+// rounds to #320D18 -> #230106 in sRGB. Painting those at full alpha leaves a
+// near-black glyph on a transparent canvas, where "lighter" has nothing to add
+// to. The 0.2 dimming is applied through alpha instead: the colours below are
+// those sRGB bytes divided by 0.2, so additive output on opaque pixels matches.
+const TRAILING_CHEVRON_COLOURS = ["#FA4178", "#AF051E"];
+const TRAILING_CHEVRON_ALPHA = 0.2;
 
 /** A single timed Argon follow point, drawn directly from its immutable geometry. */
 export default class ArgonFollowPoint implements SkinComponent<FollowPointInput> {
@@ -47,6 +51,7 @@ export default class ArgonFollowPoint implements SkinComponent<FollowPointInput>
         ctx.save();
 
         try {
+            if (dimmed) ctx.globalAlpha *= TRAILING_CHEVRON_ALPHA;
             const scale = 8 / CHEVRON_BOUNDS.height;
             ctx.translate(offset + (8 - CHEVRON_BOUNDS.width * scale) / 2, 0);
             ctx.scale(scale, scale);

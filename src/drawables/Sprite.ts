@@ -24,6 +24,18 @@ export interface SpriteOptions {
     readonly maximumSize?: number;
 
     /**
+     * Maximum logical width before centre-cropping, overriding {@link maximumSize} horizontally.
+     * @default maximumSize
+     */
+    readonly maximumWidth?: number;
+
+    /**
+     * Maximum logical height before centre-cropping, overriding {@link maximumSize} vertically.
+     * @default maximumSize
+     */
+    readonly maximumHeight?: number;
+
+    /**
      * Drawing anchor relative to `(x, y)`.
      * @default "centre"
      */
@@ -64,6 +76,12 @@ export default class Sprite extends Drawable {
     /** Maximum logical width/height before centre-cropping is applied. */
     public maximumSize: number;
 
+    /** Maximum logical width before centre-cropping; {@link maximumSize} applies when `undefined`. */
+    public maximumWidth?: number;
+
+    /** Maximum logical height before centre-cropping; {@link maximumSize} applies when `undefined`. */
+    public maximumHeight?: number;
+
     /** Drawing anchor relative to `(x, y)`. */
     public origin: SpriteOrigin;
 
@@ -78,6 +96,8 @@ export default class Sprite extends Drawable {
         super();
         this.source = snapshotSpriteSource(source);
         this.maximumSize = options.maximumSize ?? DEFAULT_MAXIMUM_SIZE;
+        this.maximumWidth = options.maximumWidth;
+        this.maximumHeight = options.maximumHeight;
         this.origin = options.origin ?? "centre";
         if (options.blending) this.blending = options.blending;
     }
@@ -99,8 +119,8 @@ export default class Sprite extends Drawable {
 
     protected override drawInternal(ctx: SkinContext, elapsedMs: number): void {
         const asset = resolveSpriteFrame(this.source, elapsedMs);
-        const width = Math.min(asset.width, this.maximumSize);
-        const height = Math.min(asset.height, this.maximumSize);
+        const width = Math.min(asset.width, this.maximumWidth ?? this.maximumSize);
+        const height = Math.min(asset.height, this.maximumHeight ?? this.maximumSize);
         const cropped = width !== asset.width || height !== asset.height;
         const rgb = this.colour ? resolveTintColour(this.colour) : undefined;
         const destWidth = width * Math.abs(this.scaleX);

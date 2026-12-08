@@ -201,7 +201,7 @@ describe("follow-point animation and lifecycle", () => {
         renderer.dispose(); view.dispose();
     });
 
-    it("fits the cropped chevrons and dims the trailing colour without changing its alpha", () => {
+    it("fits the cropped chevrons and dims the trailing chevron through its alpha", () => {
         const paths: string[] = [];
         vi.stubGlobal("Path2D", class { constructor(path: string) { paths.push(path); } });
         const surface = canvas();
@@ -216,10 +216,10 @@ describe("follow-point animation and lifecycle", () => {
         drawable.draw(surface.ctx, 200);
         expect(paths[0]).toContain("M285.476 272.971");
         expect(modes).toEqual(["lighter", "lighter"]);
-        expect(alphas).toEqual([0.5, 0.5]);
+        expect(alphas).toEqual([0.1, 0.5]);
         const gradients = vi.mocked(surface.ctx.createLinearGradient).mock.results;
         expect(surface.ctx.createLinearGradient).toHaveBeenCalledWith(0, 37.657, 0, 37.657 + 436.687);
-        expect(gradients[0].value.addColorStop.mock.calls).toEqual([[0, "#320D18"], [1, "#230106"]]);
+        expect(gradients[0].value.addColorStop.mock.calls).toEqual([[0, "#FA4178"], [1, "#AF051E"]]);
         expect(gradients[1].value.addColorStop.mock.calls).toEqual([[0, "#FC618F"], [1, "#BB1A41"]]);
         expect(surface.ctx.translate).toHaveBeenCalledWith(-6, -4);
         const glyphScale = 8 / 436.687;
